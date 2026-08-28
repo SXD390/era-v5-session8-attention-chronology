@@ -4,8 +4,8 @@
 
 A web app that explains every attention mechanism from the session, arranged **in the order the techniques were actually launched** rather than the order they were taught, so the progression is visible: what existed, what problem people hit, what somebody changed, what got cheaper, what got worse, and what the next paper then had to fix.
 
-- **Live:** _add the deploy URL here_
-- **Repository:** _add the repository URL here_
+- **Live:** https://era-v5-s8-attention.netlify.app
+- **Repository:** https://github.com/SXD390/era-v5-session8-attention-chronology
 
 ---
 

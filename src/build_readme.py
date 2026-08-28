@@ -56,8 +56,8 @@ def main():
       "order the techniques were actually launched** rather than the order they were taught, so "
       "the progression is visible: what existed, what problem people hit, what somebody changed, "
       "what got cheaper, what got worse, and what the next paper then had to fix.\n")
-    w("- **Live:** _add the deploy URL here_")
-    w("- **Repository:** _add the repository URL here_\n")
+    w("- **Live:** %s" % C.DEPLOY["live"])
+    w("- **Repository:** %s\n" % C.DEPLOY["repo"])
 
     w("---\n")
     w("## The two things that can zero this assignment, and what was done about each\n")

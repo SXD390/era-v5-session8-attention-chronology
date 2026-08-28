@@ -19,6 +19,16 @@ is emitted:
 """
 
 # ---------------------------------------------------------------------------
+# Where this is published. §18 asks for the live link and the repository, so
+# they live in the record and are emitted into the README rather than typed
+# into it (D19 — if a fact cannot be generated it does not appear).
+# ---------------------------------------------------------------------------
+DEPLOY = {
+    "live": "https://era-v5-s8-attention.netlify.app",
+    "repo": "https://github.com/SXD390/era-v5-session8-attention-chronology",
+}
+
+# ---------------------------------------------------------------------------
 # The instructor's minimum coverage list, transcribed verbatim from LMS §18:
 #
 #   "Standard attention, absolute learned positions, sinusoidal, RoPE, ALiBi,
