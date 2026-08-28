@@ -80,6 +80,7 @@ def main():
         "cards": cards,
         "curves": curves,
         "corrections": C.CORRECTIONS,
+        "retractions": C.RETRACTIONS,
         "confirmations": C.CONFIRMATIONS,
         "verification_summary": {
             "n_records": v["n_records"],

@@ -93,16 +93,29 @@ def main():
     w("```\n")
     w("| how the date is evidenced | count | what it means |")
     w("|---|---:|---|")
-    w("| `arxiv_v1` | %d | fetched from the arXiv API and compared, every build |" % ds.get("verified", 0))
-    w("| `vendor_release` / `community_post` | %d | no paper exists; a dated primary source is "
-      "cited and quoted, and the entry states its own evidence boundary |" % ds.get("manual", 0))
-    w("| `course_record` | %d | no public source at all; the card says so on the page |"
-      % ds.get("course_record_unverifiable", 0))
+    w("| `arxiv_v1` | %d | fetched from the arXiv API and compared, every build |"
+      % ds.get("verified", 0))
+    if ds.get("manual"):
+        w("| `vendor_release` / `community_post` | %d | no paper exists; a dated primary "
+          "source is cited, quoted and archived, and the entry states its own evidence "
+          "boundary |" % ds["manual"])
+    if ds.get("course_record_unverifiable"):
+        w("| `course_record` | %d | no public source at all; the card says so on the "
+          "page |" % ds["course_record_unverifiable"])
     w("")
-    w("Three further gates run alongside: the cost model must reproduce §10's own worked cache "
-      "figure of %.2f GB (it gives **%s GB**); every card must state what the mechanism gives up, "
-      "because §18 says a method with no meaningful downside has not been investigated; and every "
-      "correction below must cite a source.\n"
+    if not ds.get("course_record_unverifiable"):
+        w("The `course_record` category \u2014 an entry with no resolvable public source at "
+          "all \u2014 exists in the schema and is **currently empty**. It had one member: "
+          "DroPE, which this page initially recorded as having no paper. It has one (see "
+          "Corrections), so every mechanism on this timeline now resolves to a primary "
+          "source.\n")
+    w("Five further gates run alongside. The cost model must reproduce §10's own worked cache "
+      "figure of %.2f GB (it gives **%s GB**). Every card must state what the mechanism gives up, "
+      "because §18 says a method with no meaningful downside has not been investigated. The "
+      "problem-to-response chain must point strictly backward in time and have exactly one root, "
+      "which must be standard attention. Every correction, retraction and confirmation must cite a "
+      "source. And every record must carry the fields the page renders, so a half-written entry "
+      "cannot ship as a blank.\n"
       % (C.LESSON_CHECK["expect_gb"], v["cost_model"]["lesson_check_gb"]))
 
     w("---\n")
@@ -167,6 +180,16 @@ def main():
         w("**What the sources say:** %s\n" % f["finding"])
         w("**Why it matters:** %s\n" % f["why_it_matters"])
         w("**Source:** %s\n" % f["source"])
+    if C.RETRACTIONS:
+        w("### Retracted\n")
+        w("An independent model was pointed at every correction above and told to refute it, not "
+          "confirm it. It killed the following. They are kept because a page that lists only the "
+          "checks that found something is not reporting a check.\n")
+        for f in C.RETRACTIONS:
+            w("**%s — what was claimed:** %s\n" % (f["id"], f["claimed"]))
+            w("**What refuted it:** %s\n" % f["refuted_by"])
+            w("**Why it was withdrawn:** %s\n" % f["why_retracted"])
+            w("**Source:** %s\n" % f["source"])
     w("### Checked and confirmed\n")
     w("A page that publishes only the discrepancies is not reporting a check. These were verified "
       "too, and they hold.\n")
@@ -228,8 +251,8 @@ def main():
     w("|---|---|")
     w("| `src/chronology.py` | the whole record: %d mechanisms, the 18 required slugs, the cost "
       "model, the corrections. Nothing about a mechanism is written anywhere else. |" % len(recs))
-    w("| `src/verify.py` | the gates — dates, required coverage, lesson audit, cost model, "
-      "honest-trade and source checks |")
+    w("| `src/verify.py` | the seven gates — dates, required coverage, lesson audit, cost "
+      "model, honest trade, response chain, and sourced findings |")
     w("| `src/build_data.py` | evaluates the cost curves and emits `site/data.js`; refuses on an "
       "unverified record |")
     w("| `src/build_readme.py` | emits this README |")

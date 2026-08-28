@@ -1503,109 +1503,165 @@ MECHANISMS = [
 # ---------------------------------------------------------------------------
 CORRECTIONS = [
 {
-  "id": "delta-rule-date",
+  "id": "drope-has-a-paper",
   "severity": "substantive",
-  "claim": "The delta rule dates from 2024. (Session transcript: 'that is how are this whole "
-           "thing what we discuss is the delta net that paper came out in 2024'.)",
-  "where": "Session 8 transcript, §6 discussion",
+  "claim": "\u00a79: 'What the available record does not establish: the exact DroPE algorithm or which "
+           "rotary dimensions it changes.' The section is built around DroPE having no resolvable "
+           "public source, and its widget 'deliberately does not simulate an unverified DroPE "
+           "mechanism.'",
+  "where": "LMS \u00a79",
   "finding":
-    "Two different results are being collapsed into one date. The delta rule entered linear "
-    "attention in 'Linear Transformers Are Secretly Fast Weight Programmers' (Schlag, Irie, "
-    "Schmidhuber), arXiv v1 2021-02-22 — that paper identifies the additive write as a fast-weight "
-    "update, shows it overflows the state's capacity, and replaces it with the read-then-write-the-"
-    "difference rule the lesson demonstrates with 40 -> 55. The 2024 paper (Yang et al., arXiv v1 "
-    "2024-06-10) is what made that rule *parallelisable* over sequence length, which is why it was "
-    "usable at scale from 2024 and not from 2021. The rule itself is older than either: it is the "
-    "Widrow-Hoff delta rule from 1960.",
+    "A paper named exactly DroPE, on exactly this problem, exists and predates the session by eight "
+    "months: arXiv 2512.12167, v1 2025-12-13, 'Extending the Context of Pretrained LLMs by Dropping "
+    "Their Positional Embeddings' (Gelberg, Eguchi, Akiba, Cetin, Sakana AI). Its abstract: 'we break "
+    "this key bottleneck by Dropping the Positional Embeddings of LMs after training (DroPE)'. The "
+    "method is the inverse of the extension work above it \u2014 rather than repairing the positional "
+    "signal so it survives further out, it removes the signal after pretraining following a short "
+    "recalibration, and reports zero-shot context extension with no long-context finetuning. "
+    "One detail does argue against the identification, and it is kept rather than smoothed over: "
+    "\u00a79 records V4 applying DroPE 'before annealing', inside training, while the paper drops "
+    "positional embeddings *after* pretraining. So this page describes the published method and does "
+    "NOT claim that V4's DroPE is that method.",
   "why_it_matters":
-    "The three-year gap is the interesting part of the story, not a rounding error. It is a clean "
-    "example of an idea being correct and unusable at the same time, and of the bottleneck being "
-    "the training algorithm rather than the mechanism.",
-  "source": "arXiv API v1 dates: 2102.11174 = 2021-02-22, 2406.06484 = 2024-06-10. Both checked "
-            "by src/verify.py on every build.",
+    "\u00a79's caution is about the V4 cookbook, and as a statement about V4 it stands \u2014 nothing "
+    "public establishes what V4's step did. What does not stand is the broader impression the section "
+    "leaves, that a reader who wants the mechanism has nowhere to look. There is a citation, and this "
+    "page's job was to find it. It is also the entry where this page most nearly repeated the "
+    "instructor's own failure mode: the first draft of this card asserted 'no public paper exists' "
+    "without checking, which is precisely the confident sentence \u00a718 warns about.",
+  "source": "arXiv 2512.12167, v1 date verified against the arXiv API by src/verify.py like every "
+            "other date here; abstract fetched from https://arxiv.org/abs/2512.12167",
 },
 {
-  "id": "rope-sign",
-  "severity": "minor",
-  "claim": "'The positional part of the score therefore depends on: i - j'",
-  "where": "LMS §8, immediately after deriving R(iθ)q · R(jθ)k = q · R((j-i)θ)k",
+  "id": "delta-rule-date",
+  "severity": "substantive",
+  "claim": "The delta rule dates from 2024. (Session transcript: 'that is how are this whole thing "
+           "what we discuss is the delta net that paper came out in 2024'.)",
+  "where": "Session 8 transcript, \u00a76 discussion",
   "finding":
-    "The derivation two lines above yields (j - i) and the text then states the dependence as "
-    "(i - j). The section's actual claim — that the score depends on the distance between the "
-    "tokens, and is unchanged when both move together — is correct either way, since the two "
-    "differ only in sign. But the rotation the derivation produces is R((j-i)θ), and the sign "
-    "matters as soon as you ask whether a head can tell 'six tokens ahead' from 'six behind'.",
+    "Two different results are being collapsed into one date. The delta rule entered linear attention "
+    "in 'Linear Transformers Are Secretly Fast Weight Programmers' (Schlag, Irie, Schmidhuber), arXiv "
+    "v1 2021-02-22. That paper infers 'a memory capacity limitation of recent linearised softmax "
+    "attention variants', proposes to 'replace the purely additive outer products by a delta rule-like "
+    "programming instruction', and writes the update as read-then-write-the-difference \u2014 exactly the "
+    "40 to 55 arithmetic the lesson demonstrates. The 2024 paper (Yang et al., arXiv v1 2024-06-10) is "
+    "titled 'Parallelizing Linear Transformers with the Delta Rule over Sequence Length', and opens by "
+    "saying existing algorithms 'do not parallelize over sequence length' \u2014 it made the rule trainable "
+    "at scale, which is why it was usable from 2024 and not from 2021. The 2024 paper credits the "
+    "origin itself: 'Schlag et al. propose DeltaNet'. The rule is older than both: Widrow and Hoff, "
+    "1960, cited in the 2021 paper.",
   "why_it_matters":
-    "Small, and worth catching precisely because it is the kind of slip that survives review: both "
-    "statements read as 'the distance', so nothing looks wrong.",
-  "source": "LMS §8 text, quoted above. Verified in this page's own engine: assertion A3 shows the "
-            "score is invariant when i and j shift together and changes when the gap changes.",
+    "The three-year gap is the interesting part of the story rather than a rounding error \u2014 a clean "
+    "case of an idea being correct and unusable at the same time, with the bottleneck in the training "
+    "algorithm and not the mechanism. One precision note in the other direction: the fused spelling "
+    "'DeltaNet' appears in neither 2021 paper (Schlag et al. write 'Delta Network'), so it is the "
+    "*rule* that dates to February 2021, not the name.",
+  "source": "arXiv API v1 dates: 2102.11174 = 2021-02-22, 2406.06484 = 2024-06-10, both checked on "
+            "every build. Quotes from the two abstracts and from \u00a75 of arXiv 2406.06484.",
 },
 {
   "id": "nsa-which-bill",
-  "severity": "substantive",
-  "claim": "'compression -> fewer entries stored' — §12 presents sequence compression as reducing "
-           "what is stored, alongside top-k reducing what is read.",
-  "where": "LMS §12",
+  "severity": "clarification",
+  "claim": "'compression -> fewer entries stored' \u2014 \u00a712 presents sequence compression as reducing what "
+           "is stored, alongside top-k reducing what is read.",
+  "where": "LMS \u00a712",
   "finding":
-    "That is right for compression in general and needs care for the mechanism §12 attributes it "
-    "to. NSA's abstract claims speedups on decoding, forward and backward propagation and does not "
-    "claim a KV-cache storage reduction — and its selected branch attends to the *original* tokens "
-    "in the chosen blocks, so those tokens have to still be in the cache. The block summaries are "
-    "an addition to what is stored, not a replacement for it. The saving NSA actually banks is in "
-    "how much is read and computed per query, which is the compute bill, not the memory bill.",
+    "Not an error \u2014 a distinction worth drawing, because the published mechanism closest to \u00a712's "
+    "description does not behave the way the sentence would suggest. \u00a712 attributes the mechanism to "
+    "DeepSeek-V4's Compressed Sparse Attention and describes top-k running over the block *summaries*, "
+    "ranked by a small low-rank indexer. For that mechanism as described, 'fewer entries stored' is "
+    "internally coherent: if only summaries are retained for long-range history, storage genuinely "
+    "falls. But the published paper nearest to it, Native Sparse Attention (arXiv 2502.11089), works "
+    "differently in the way that matters here: its selected branch attends to the *original* tokens in "
+    "the chosen blocks, so those tokens have to remain in the cache, and the block summaries are an "
+    "addition to what is stored rather than a replacement for it. Its abstract claims speedups across "
+    "decoding, forward and backward propagation and never claims a storage reduction; the paper frames "
+    "the decode saving as how much KV cache must be *loaded*, and explicitly distinguishes itself from "
+    "methods that focus on KV-cache reduction.",
   "why_it_matters":
-    "These are the two separate bills §3 is careful to distinguish, so which one a mechanism pays "
-    "down is the whole question. DeepSeek's later DSA gets a memory saving too, but it gets it by "
-    "sitting on top of MLA — the latent cache — rather than from sparsity.",
-  "source": "NSA abstract (arXiv 2502.11089): 'substantial speedups over Full Attention on "
-            "64k-length sequences across decoding, forward propagation, and backward propagation'; "
-            "no KV-cache storage claim. DeepSeek-V3.2-Exp announcement, 2025-09-29.",
+    "\u00a73 is careful to separate the two bills, so which one a mechanism pays down is the whole "
+    "question. Two mechanisms that both get called 'compressed sparse attention' can pay different "
+    "bills: NSA banks compute and bandwidth, while DeepSeek's later DSA does get a memory saving \u2014 by "
+    "sitting on top of MLA's latent cache, not from the sparsity.",
+  "source": "arXiv 2502.11089 \u00a73.3.2 and \u00a75.2, and its abstract. LMS \u00a712 checked directly: the text "
+            "contains no occurrence of 'NSA' or 'native sparse', and attributes the mechanism to "
+            "DeepSeek-V4.",
 },
 {
   "id": "alibi-metric",
   "severity": "context",
-  "claim": "Not an error in the lesson — a caveat this page adds, because ALiBi is on the required "
+  "claim": "Not an error in the lesson \u2014 a caveat this page adds, because ALiBi is on the required "
            "list and is usually described only by its headline result.",
   "where": "Required mechanism absent from the lesson body",
   "finding":
-    "ALiBi's 'train short, test long' result is a *perplexity* result. Perplexity is dominated by "
-    "the many easy local predictions and barely moves when one distant lookup fails, so a "
-    "monotone recency penalty — which is what ALiBi is — can extrapolate beautifully on this "
-    "metric while being structurally unable to retrieve something 40,000 tokens back.",
+    "ALiBi's 'train short, test long' result is a perplexity result. The abstract states it that way: "
+    "the model 'extrapolates to input sequences of length 2048, achieving the same perplexity as a "
+    "sinusoidal position embedding model trained on inputs of length 2048'. Perplexity is dominated by "
+    "the many easy local predictions and barely moves when one distant lookup fails.",
   "why_it_matters":
-    "This is §15's own warning running the other way. The lesson says a needle-in-a-haystack pass "
-    "is not a complete long-context evaluation; the converse is that a perplexity pass is not "
-    "either, and it is the metric the extrapolation literature was built on.",
-  "source": "Press, Smith & Lewis, arXiv 2108.12409 — the extrapolation evaluation is perplexity, "
-            "as stated in the paper's title and abstract.",
+    "This is \u00a715's own warning running the other way. The lesson says a needle-in-a-haystack pass is "
+    "not a complete long-context evaluation; the converse is that a perplexity pass is not either, and "
+    "perplexity is the metric the whole extrapolation literature was built on. The further claim that "
+    "a monotone recency penalty is structurally unable to retrieve something tens of thousands of "
+    "tokens back is this page's inference from the mechanism, not a result quoted from the paper \u2014 "
+    "at ALiBi's smallest head slope of 2^-8, a 40,000-token gap carries about 156 logits of penalty. "
+    "The paper's own sliding-window analysis points the same way, conceding ALiBi 'might not be using "
+    "contexts longer than the ones it was trained on'.",
+  "source": "Press, Smith & Lewis, arXiv 2108.12409 \u2014 abstract (the title names no metric) and the "
+            "paper's sliding-window analysis. The 156-logit figure is arithmetic from the published "
+            "slope schedule, labelled here as inference rather than a quoted result.",
+},
+]
+
+RETRACTIONS = [
+{
+  "id": "rope-sign",
+  "claimed":
+    "An earlier draft of this page accused \u00a78 of an internal sign inconsistency: it derives "
+    "R(i\u03b8)q \u00b7 R(j\u03b8)k = q \u00b7 R((j\u2212i)\u03b8)k and then states that the positional part of the score "
+    "depends on i \u2212 j. The draft called it 'the kind of slip that survives review'.",
+  "refuted_by":
+    "The RoPE paper does the same thing, in the same document. It states its headline requirement as "
+    "an inner product equal to g(x_m, x_n, m\u2212n) \u2014 query minus key, the lesson's i \u2212 j \u2014 while its "
+    "own derivation produces the opposite-signed rotation R(\u0398, n\u2212m), and it uses n\u2212m as g's third "
+    "argument elsewhere. Dependence on (i\u2212j) and dependence on (j\u2212i) are the same statement about "
+    "the same quantity, and the lesson's actual claim \u2014 that the score depends on the distance "
+    "between the tokens and is unchanged when both move together \u2014 is correct either way.",
+  "why_retracted":
+    "The accusation held the lesson to a standard the field's own canonical reference does not meet. "
+    "That is not a correction, it is a pedantry, and publishing it would have been unfair. It is kept "
+    "here rather than deleted because a page that lists only the checks that found something is not "
+    "reporting a check \u2014 and because this is what the adversarial pass was for: it was an "
+    "independent model, prompted to refute rather than confirm, that killed this one.",
+  "source": "arXiv 2104.09864, \u00a73.2 and \u00a73.4.2.",
 },
 ]
 
 CONFIRMATIONS = [
 {
   "id": "cache-formula",
-  "claim": "§10: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user ≈ 6.44 GB; "
-           "eight users ≈ 51.54 GB.",
-  "result": "Correct. Recomputed from the formula on every build: 6.4425 GB, and the build refuses "
-            "to draw the cost plane if it ever stops matching.",
+  "claim": "\u00a710: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user \u2248 6.44 GB; "
+           "eight users \u2248 51.54 GB.",
+  "result": "Correct. Recomputed from the formula on every build: 2 x 48 x 8 x 128 x 32,768 x 2 = "
+            "6,442,450,944 bytes = 6.4425 GB, and 51.54 GB at eight. The build refuses to draw the "
+            "cost plane if that ever stops matching.",
   "source": "src/chronology.py kv_bytes(); gate_cost_model() in src/verify.py.",
 },
 {
   "id": "gqa-ratio",
-  "claim": "§11: with 8 query heads, GQA at 2 KV heads 'stores one quarter as many K/V heads as "
-           "MHA', so its KV cache is four times smaller.",
-  "result": "Correct, and it is the cleanest statement of why GQA is a baseline rather than an "
-            "answer: it changes the constant, not the growth.",
-  "source": "§10's formula is linear in kv_heads; 2/8 = 1/4.",
+  "claim": "\u00a711: with 8 query heads, GQA at 2 KV heads 'stores one quarter as many K/V heads as MHA', "
+           "so its KV cache is four times smaller.",
+  "result": "Correct, and it is the cleanest statement of why GQA is a baseline rather than an answer: "
+            "it changes the constant, not the growth.",
+  "source": "\u00a710's formula is linear in kv_heads; 2/8 = 1/4.",
 },
 {
-  "id": "drope-boundary",
-  "claim": "§9 states what the V4 record establishes about DroPE and what it does not, and its "
-           "widget 'deliberately does not simulate an unverified DroPE mechanism'.",
-  "result": "Correct, and it is the right handling. DroPE is the one entry on this timeline with no "
-            "resolvable primary source, and this page draws the same boundary for the same reason "
-            "rather than inventing a mechanism to fill the gap.",
-  "source": "LMS §9.",
+  "id": "quadratic-arithmetic",
+  "claim": "\u00a72 and \u00a73: six hundred tokens give 360,000 scores; T=10,000 gives 100,000,000; "
+           "T=100,000 gives 10,000,000,000.",
+  "result": "Correct. Also checked in the other direction \u2014 the page's own engine computes the full "
+            "T x T score matrix and the causal mask leaks exactly zero weight to the future, which is "
+            "assertion A2.",
+  "source": "Arithmetic, and site/engine.js assertion A2.",
 },
 ]

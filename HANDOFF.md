@@ -16,18 +16,39 @@ The deliverable works end to end. The site renders (verified in Chrome: 32 cards
 8 era bands, 4/4 in-page assertions PASS, 18 audit rows, 32 source rows, no
 console errors, canvas painted). Artifacts rebuild byte-identically.
 
-### The one thing left mid-flight
+### Resolved 28 Aug 2026 — the corrections block is rewritten
 
-**The `CORRECTIONS` block in `src/chronology.py` is stale.** An adversarial
-fact-check (3 independent Fable agents, prompted to refute) came back and
-**broke 3 of my 4 corrections**. I applied every fix to the *mechanism cards*
-and the *attributions* — those are done and verified. I had just started
-rewriting the corrections block itself when we paused.
+The adversarial pass broke 3 of my 4 corrections. All of them are now dealt
+with, and the record carries the outcome rather than quietly dropping it:
 
-See "PENDING EDITS" below for exactly what to change. Until it is done, the
-page's own corrections section makes two claims that are unfair or wrong.
+- `rope-sign` **RETRACTED** into a new `RETRACTIONS` list, rendered on the page
+  and in the README. The RoPE paper states the dependence as `m-n` while
+  deriving `R(theta, n-m)` and uses both signs in one document, so the
+  accusation held the lesson to a standard the field's own reference does not
+  meet.
+- `nsa-which-bill` **downgraded to a clarification.** LMS section 12 never
+  mentions NSA — it attributes the mechanism to DeepSeek-V4 and describes top-k
+  over *summaries* via a low-rank indexer, which is DSA lineage. For the
+  mechanism as the lesson describes it, "fewer entries stored" is coherent. The
+  NSA-specific caution stands and is now framed as a distinction between two
+  things that share a name, not as an error.
+- `drope-boundary` **promoted from a confirmation to the strongest correction on
+  the page** — the paper exists (arXiv 2512.12167).
+- `alibi-metric` sourcing fixed: the title names no metric, and the
+  40,000-token retrieval claim is labelled as this page's inference from the
+  slope schedule rather than a quoted result.
+- `delta-rule-date` **survived all four attacks** and is unchanged apart from a
+  precision note: the fused spelling "DeltaNet" is in neither 2021 paper, so it
+  is the *rule* that dates to Feb 2021, not the name.
 
----
+Two rendering bugs found and fixed at the same time: the record writes emphasis
+as `*word*` and 63 of those were rendering as literal asterisks; and the
+corrections heading no longer described a section that now also retracts and
+confirms. The emphasis fix escapes HTML first and promotes asterisk pairs
+second, which is adversarially tested — a `<script>` in a record field stays
+inert while `*word*` becomes `<em>`.
+
+**Nothing is pending.** Deploy and push remain yours.
 
 ## What the adversarial pass found (D11 — keep this, it is the record)
 

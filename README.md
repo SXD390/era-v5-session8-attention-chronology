@@ -40,10 +40,11 @@ VERIFICATION FAILED — 1 problem(s):
 | how the date is evidenced | count | what it means |
 |---|---:|---|
 | `arxiv_v1` | 30 | fetched from the arXiv API and compared, every build |
-| `vendor_release` / `community_post` | 2 | no paper exists; a dated primary source is cited and quoted, and the entry states its own evidence boundary |
-| `course_record` | 0 | no public source at all; the card says so on the page |
+| `vendor_release` / `community_post` | 2 | no paper exists; a dated primary source is cited, quoted and archived, and the entry states its own evidence boundary |
 
-Three further gates run alongside: the cost model must reproduce §10's own worked cache figure of 6.44 GB (it gives **6.4425 GB**); every card must state what the mechanism gives up, because §18 says a method with no meaningful downside has not been investigated; and every correction below must cite a source.
+The `course_record` category — an entry with no resolvable public source at all — exists in the schema and is **currently empty**. It had one member: DroPE, which this page initially recorded as having no paper. It has one (see Corrections), so every mechanism on this timeline now resolves to a primary source.
+
+Five further gates run alongside. The cost model must reproduce §10's own worked cache figure of 6.44 GB (it gives **6.4425 GB**). Every card must state what the mechanism gives up, because §18 says a method with no meaningful downside has not been investigated. The problem-to-response chain must point strictly backward in time and have exactly one root, which must be standard attention. Every correction, retraction and confirmation must cite a source. And every record must carry the fields the page renders, so a half-written entry cannot ship as a blank.
 
 ---
 
@@ -123,53 +124,65 @@ The nine with no lesson content are where a confident agent invents a date, whic
 
 §18: *"If I have made one here, catch that too."* These came out of checking every date and every load-bearing claim against a primary source.
 
+### drope-has-a-paper — substantive
+
+**The claim** (LMS §9): §9: 'What the available record does not establish: the exact DroPE algorithm or which rotary dimensions it changes.' The section is built around DroPE having no resolvable public source, and its widget 'deliberately does not simulate an unverified DroPE mechanism.'
+
+**What the sources say:** A paper named exactly DroPE, on exactly this problem, exists and predates the session by eight months: arXiv 2512.12167, v1 2025-12-13, 'Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings' (Gelberg, Eguchi, Akiba, Cetin, Sakana AI). Its abstract: 'we break this key bottleneck by Dropping the Positional Embeddings of LMs after training (DroPE)'. The method is the inverse of the extension work above it — rather than repairing the positional signal so it survives further out, it removes the signal after pretraining following a short recalibration, and reports zero-shot context extension with no long-context finetuning. One detail does argue against the identification, and it is kept rather than smoothed over: §9 records V4 applying DroPE 'before annealing', inside training, while the paper drops positional embeddings *after* pretraining. So this page describes the published method and does NOT claim that V4's DroPE is that method.
+
+**Why it matters:** §9's caution is about the V4 cookbook, and as a statement about V4 it stands — nothing public establishes what V4's step did. What does not stand is the broader impression the section leaves, that a reader who wants the mechanism has nowhere to look. There is a citation, and this page's job was to find it. It is also the entry where this page most nearly repeated the instructor's own failure mode: the first draft of this card asserted 'no public paper exists' without checking, which is precisely the confident sentence §18 warns about.
+
+**Source:** arXiv 2512.12167, v1 date verified against the arXiv API by src/verify.py like every other date here; abstract fetched from https://arxiv.org/abs/2512.12167
+
 ### delta-rule-date — substantive
 
 **The claim** (Session 8 transcript, §6 discussion): The delta rule dates from 2024. (Session transcript: 'that is how are this whole thing what we discuss is the delta net that paper came out in 2024'.)
 
-**What the sources say:** Two different results are being collapsed into one date. The delta rule entered linear attention in 'Linear Transformers Are Secretly Fast Weight Programmers' (Schlag, Irie, Schmidhuber), arXiv v1 2021-02-22 — that paper identifies the additive write as a fast-weight update, shows it overflows the state's capacity, and replaces it with the read-then-write-the-difference rule the lesson demonstrates with 40 -> 55. The 2024 paper (Yang et al., arXiv v1 2024-06-10) is what made that rule *parallelisable* over sequence length, which is why it was usable at scale from 2024 and not from 2021. The rule itself is older than either: it is the Widrow-Hoff delta rule from 1960.
+**What the sources say:** Two different results are being collapsed into one date. The delta rule entered linear attention in 'Linear Transformers Are Secretly Fast Weight Programmers' (Schlag, Irie, Schmidhuber), arXiv v1 2021-02-22. That paper infers 'a memory capacity limitation of recent linearised softmax attention variants', proposes to 'replace the purely additive outer products by a delta rule-like programming instruction', and writes the update as read-then-write-the-difference — exactly the 40 to 55 arithmetic the lesson demonstrates. The 2024 paper (Yang et al., arXiv v1 2024-06-10) is titled 'Parallelizing Linear Transformers with the Delta Rule over Sequence Length', and opens by saying existing algorithms 'do not parallelize over sequence length' — it made the rule trainable at scale, which is why it was usable from 2024 and not from 2021. The 2024 paper credits the origin itself: 'Schlag et al. propose DeltaNet'. The rule is older than both: Widrow and Hoff, 1960, cited in the 2021 paper.
 
-**Why it matters:** The three-year gap is the interesting part of the story, not a rounding error. It is a clean example of an idea being correct and unusable at the same time, and of the bottleneck being the training algorithm rather than the mechanism.
+**Why it matters:** The three-year gap is the interesting part of the story rather than a rounding error — a clean case of an idea being correct and unusable at the same time, with the bottleneck in the training algorithm and not the mechanism. One precision note in the other direction: the fused spelling 'DeltaNet' appears in neither 2021 paper (Schlag et al. write 'Delta Network'), so it is the *rule* that dates to February 2021, not the name.
 
-**Source:** arXiv API v1 dates: 2102.11174 = 2021-02-22, 2406.06484 = 2024-06-10. Both checked by src/verify.py on every build.
+**Source:** arXiv API v1 dates: 2102.11174 = 2021-02-22, 2406.06484 = 2024-06-10, both checked on every build. Quotes from the two abstracts and from §5 of arXiv 2406.06484.
 
-### rope-sign — minor
-
-**The claim** (LMS §8, immediately after deriving R(iθ)q · R(jθ)k = q · R((j-i)θ)k): 'The positional part of the score therefore depends on: i - j'
-
-**What the sources say:** The derivation two lines above yields (j - i) and the text then states the dependence as (i - j). The section's actual claim — that the score depends on the distance between the tokens, and is unchanged when both move together — is correct either way, since the two differ only in sign. But the rotation the derivation produces is R((j-i)θ), and the sign matters as soon as you ask whether a head can tell 'six tokens ahead' from 'six behind'.
-
-**Why it matters:** Small, and worth catching precisely because it is the kind of slip that survives review: both statements read as 'the distance', so nothing looks wrong.
-
-**Source:** LMS §8 text, quoted above. Verified in this page's own engine: assertion A3 shows the score is invariant when i and j shift together and changes when the gap changes.
-
-### nsa-which-bill — substantive
+### nsa-which-bill — clarification
 
 **The claim** (LMS §12): 'compression -> fewer entries stored' — §12 presents sequence compression as reducing what is stored, alongside top-k reducing what is read.
 
-**What the sources say:** That is right for compression in general and needs care for the mechanism §12 attributes it to. NSA's abstract claims speedups on decoding, forward and backward propagation and does not claim a KV-cache storage reduction — and its selected branch attends to the *original* tokens in the chosen blocks, so those tokens have to still be in the cache. The block summaries are an addition to what is stored, not a replacement for it. The saving NSA actually banks is in how much is read and computed per query, which is the compute bill, not the memory bill.
+**What the sources say:** Not an error — a distinction worth drawing, because the published mechanism closest to §12's description does not behave the way the sentence would suggest. §12 attributes the mechanism to DeepSeek-V4's Compressed Sparse Attention and describes top-k running over the block *summaries*, ranked by a small low-rank indexer. For that mechanism as described, 'fewer entries stored' is internally coherent: if only summaries are retained for long-range history, storage genuinely falls. But the published paper nearest to it, Native Sparse Attention (arXiv 2502.11089), works differently in the way that matters here: its selected branch attends to the *original* tokens in the chosen blocks, so those tokens have to remain in the cache, and the block summaries are an addition to what is stored rather than a replacement for it. Its abstract claims speedups across decoding, forward and backward propagation and never claims a storage reduction; the paper frames the decode saving as how much KV cache must be *loaded*, and explicitly distinguishes itself from methods that focus on KV-cache reduction.
 
-**Why it matters:** These are the two separate bills §3 is careful to distinguish, so which one a mechanism pays down is the whole question. DeepSeek's later DSA gets a memory saving too, but it gets it by sitting on top of MLA — the latent cache — rather than from sparsity.
+**Why it matters:** §3 is careful to separate the two bills, so which one a mechanism pays down is the whole question. Two mechanisms that both get called 'compressed sparse attention' can pay different bills: NSA banks compute and bandwidth, while DeepSeek's later DSA does get a memory saving — by sitting on top of MLA's latent cache, not from the sparsity.
 
-**Source:** NSA abstract (arXiv 2502.11089): 'substantial speedups over Full Attention on 64k-length sequences across decoding, forward propagation, and backward propagation'; no KV-cache storage claim. DeepSeek-V3.2-Exp announcement, 2025-09-29.
+**Source:** arXiv 2502.11089 §3.3.2 and §5.2, and its abstract. LMS §12 checked directly: the text contains no occurrence of 'NSA' or 'native sparse', and attributes the mechanism to DeepSeek-V4.
 
 ### alibi-metric — context
 
 **The claim** (Required mechanism absent from the lesson body): Not an error in the lesson — a caveat this page adds, because ALiBi is on the required list and is usually described only by its headline result.
 
-**What the sources say:** ALiBi's 'train short, test long' result is a *perplexity* result. Perplexity is dominated by the many easy local predictions and barely moves when one distant lookup fails, so a monotone recency penalty — which is what ALiBi is — can extrapolate beautifully on this metric while being structurally unable to retrieve something 40,000 tokens back.
+**What the sources say:** ALiBi's 'train short, test long' result is a perplexity result. The abstract states it that way: the model 'extrapolates to input sequences of length 2048, achieving the same perplexity as a sinusoidal position embedding model trained on inputs of length 2048'. Perplexity is dominated by the many easy local predictions and barely moves when one distant lookup fails.
 
-**Why it matters:** This is §15's own warning running the other way. The lesson says a needle-in-a-haystack pass is not a complete long-context evaluation; the converse is that a perplexity pass is not either, and it is the metric the extrapolation literature was built on.
+**Why it matters:** This is §15's own warning running the other way. The lesson says a needle-in-a-haystack pass is not a complete long-context evaluation; the converse is that a perplexity pass is not either, and perplexity is the metric the whole extrapolation literature was built on. The further claim that a monotone recency penalty is structurally unable to retrieve something tens of thousands of tokens back is this page's inference from the mechanism, not a result quoted from the paper — at ALiBi's smallest head slope of 2^-8, a 40,000-token gap carries about 156 logits of penalty. The paper's own sliding-window analysis points the same way, conceding ALiBi 'might not be using contexts longer than the ones it was trained on'.
 
-**Source:** Press, Smith & Lewis, arXiv 2108.12409 — the extrapolation evaluation is perplexity, as stated in the paper's title and abstract.
+**Source:** Press, Smith & Lewis, arXiv 2108.12409 — abstract (the title names no metric) and the paper's sliding-window analysis. The 156-logit figure is arithmetic from the published slope schedule, labelled here as inference rather than a quoted result.
+
+### Retracted
+
+An independent model was pointed at every correction above and told to refute it, not confirm it. It killed the following. They are kept because a page that lists only the checks that found something is not reporting a check.
+
+**rope-sign — what was claimed:** An earlier draft of this page accused §8 of an internal sign inconsistency: it derives R(iθ)q · R(jθ)k = q · R((j−i)θ)k and then states that the positional part of the score depends on i − j. The draft called it 'the kind of slip that survives review'.
+
+**What refuted it:** The RoPE paper does the same thing, in the same document. It states its headline requirement as an inner product equal to g(x_m, x_n, m−n) — query minus key, the lesson's i − j — while its own derivation produces the opposite-signed rotation R(Θ, n−m), and it uses n−m as g's third argument elsewhere. Dependence on (i−j) and dependence on (j−i) are the same statement about the same quantity, and the lesson's actual claim — that the score depends on the distance between the tokens and is unchanged when both move together — is correct either way.
+
+**Why it was withdrawn:** The accusation held the lesson to a standard the field's own canonical reference does not meet. That is not a correction, it is a pedantry, and publishing it would have been unfair. It is kept here rather than deleted because a page that lists only the checks that found something is not reporting a check — and because this is what the adversarial pass was for: it was an independent model, prompted to refute rather than confirm, that killed this one.
+
+**Source:** arXiv 2104.09864, §3.2 and §3.4.2.
 
 ### Checked and confirmed
 
 A page that publishes only the discrepancies is not reporting a check. These were verified too, and they hold.
 
-- **§10: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user ≈ 6.44 GB; eight users ≈ 51.54 GB.** Correct. Recomputed from the formula on every build: 6.4425 GB, and the build refuses to draw the cost plane if it ever stops matching. _(src/chronology.py kv_bytes(); gate_cost_model() in src/verify.py.)_
+- **§10: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user ≈ 6.44 GB; eight users ≈ 51.54 GB.** Correct. Recomputed from the formula on every build: 2 x 48 x 8 x 128 x 32,768 x 2 = 6,442,450,944 bytes = 6.4425 GB, and 51.54 GB at eight. The build refuses to draw the cost plane if that ever stops matching. _(src/chronology.py kv_bytes(); gate_cost_model() in src/verify.py.)_
 - **§11: with 8 query heads, GQA at 2 KV heads 'stores one quarter as many K/V heads as MHA', so its KV cache is four times smaller.** Correct, and it is the cleanest statement of why GQA is a baseline rather than an answer: it changes the constant, not the growth. _(§10's formula is linear in kv_heads; 2/8 = 1/4.)_
-- **§9 states what the V4 record establishes about DroPE and what it does not, and its widget 'deliberately does not simulate an unverified DroPE mechanism'.** Correct, and it is the right handling. DroPE is the one entry on this timeline with no resolvable primary source, and this page draws the same boundary for the same reason rather than inventing a mechanism to fill the gap. _(LMS §9.)_
+- **§2 and §3: six hundred tokens give 360,000 scores; T=10,000 gives 100,000,000; T=100,000 gives 10,000,000,000.** Correct. Also checked in the other direction — the page's own engine computes the full T x T score matrix and the causal mask leaks exactly zero weight to the future, which is assertion A2. _(Arithmetic, and site/engine.js assertion A2.)_
 
 ---
 
@@ -216,7 +229,7 @@ python -m http.server -d site 8080   # http://127.0.0.1:8080
 | path | what |
 |---|---|
 | `src/chronology.py` | the whole record: 32 mechanisms, the 18 required slugs, the cost model, the corrections. Nothing about a mechanism is written anywhere else. |
-| `src/verify.py` | the gates — dates, required coverage, lesson audit, cost model, honest-trade and source checks |
+| `src/verify.py` | the seven gates — dates, required coverage, lesson audit, cost model, honest trade, response chain, and sourced findings |
 | `src/build_data.py` | evaluates the cost curves and emits `site/data.js`; refuses on an unverified record |
 | `src/build_readme.py` | emits this README |
 | `site/engine.js` | the one attention layer every mechanism configures, and the four assertions |

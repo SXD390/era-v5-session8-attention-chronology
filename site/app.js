@@ -15,6 +15,12 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
   };
+  // The record writes emphasis as *word*. Escape first so record text can never
+  // inject markup, then promote the asterisk pairs. Doing it in the other order
+  // would either eat the tags or open an injection hole.
+  var em = function (s) {
+    return esc(s).replace(/\*([^*\n]{1,80})\*/g, "<em>$1</em>");
+  };
 
   /* ---------------- masthead gates ---------------- */
   (function () {
@@ -233,7 +239,7 @@
         ["what it left open", c.next_problem, ""]
       ].map(function (r) {
         return '<div class="q ' + r[2] + '"><div class="k">' + r[0] + '</div>' +
-               '<div class="v">' + (r[2] === "chain" ? r[1] : esc(r[1])) + "</div></div>";
+               '<div class="v">' + (r[2] === "chain" ? r[1] : em(r[1])) + "</div></div>";
       }).join("");
 
       var srcTxt = esc(c.paper) + " · " + esc(c.authors);
@@ -250,9 +256,9 @@
         (c.note ? '<div class="note' +
           (/CORRECTION/.test(c.note) ? " correction" : "") + '"><span class="nk">' +
           (/CORRECTION/.test(c.note) ? "chronology correction" : "worth noticing") +
-          "</span>" + esc(c.note) + "</div>" : "") +
+          "</span>" + em(c.note) + "</div>" : "") +
         (c.evidence_note ? '<div class="note correction"><span class="nk">evidence boundary</span>' +
-          esc(c.evidence_note) + "</div>" : "");
+          em(c.evidence_note) + "</div>" : "");
 
       if (c.engine) {
         var act = el("div", "card-act");
@@ -352,7 +358,7 @@
         '<td class="mono ' + (r.earned_beyond_training ? "v-explained" : "v-named_only") + '">' +
           (r.earned_beyond_training === undefined ? "—"
             : r.earned_beyond_training ? "with repair / by design" : "not without repair") + "</td>" +
-        "<td>" + esc(r.note) + "</td>"));
+        "<td>" + em(r.note) + "</td>"));
     });
     t.appendChild(tb);
   })();
@@ -379,29 +385,42 @@
     t.appendChild(tb);
   })();
 
-  /* ---------------- corrections ---------------- */
+  /* ---------------- corrections, retractions, confirmations ------------- */
   (function () {
     var host = $("#corrections-list");
+
     D.corrections.forEach(function (f) {
       var n = el("div", "callout");
-      n.innerHTML = "<h5>" + esc(f.severity) + " · " + esc(f.id) + "</h5>" +
-        "<p><strong>The claim:</strong> " + esc(f.claim) + " <em>(" + esc(f.where) + ")</em></p>" +
-        "<p><strong>What the sources say:</strong> " + esc(f.finding) + "</p>" +
-        "<p><strong>Why it matters:</strong> " + esc(f.why_it_matters) + "</p>" +
-        '<p class="mono" style="font-size:11.5px;color:#6d7d94"><strong>Source:</strong> ' +
-        esc(f.source) + "</p>";
+      n.innerHTML = "<h5>" + esc(f.severity) + " &middot; " + esc(f.id) + "</h5>" +
+        "<p><strong>The claim:</strong> " + em(f.claim) + " <em>(" + esc(f.where) + ")</em></p>" +
+        "<p><strong>What the sources say:</strong> " + em(f.finding) + "</p>" +
+        "<p><strong>Why it matters:</strong> " + em(f.why_it_matters) + "</p>" +
+        '<p class="mono src-line"><strong>Source:</strong> ' + esc(f.source) + "</p>";
       host.appendChild(n);
     });
-    var ok = el("div", "callout");
-    ok.style.borderColor = "#34d39933";
-    var body = D.confirmations.map(function (f) {
-      return "<p><strong>" + esc(f.claim) + "</strong><br>" + esc(f.result) +
-        '<br><span class="mono" style="font-size:11px;color:#6d7d94">' + esc(f.source) +
-        "</span></p>";
-    }).join("");
-    ok.innerHTML = '<h5 style="color:#34d399">checked and confirmed</h5>' +
-      "<p style=\"color:#a6b4c8\">A page that publishes only the discrepancies is not reporting a " +
-      "check. These were verified too, and they hold.</p>" + body;
+
+    if (D.retractions && D.retractions.length) {
+      var r = el("div", "callout retracted");
+      r.innerHTML = '<h5>retracted &mdash; things this page claimed and then withdrew</h5>' +
+        "<p>An independent model was pointed at every correction above and told to refute it, not " +
+        "confirm it. It killed the following. They are kept here because a page that lists only " +
+        "the checks that found something is not reporting a check.</p>" +
+        D.retractions.map(function (f) {
+          return '<div class="retr"><p><strong>' + esc(f.id) + " &mdash; what was claimed:</strong> " +
+            em(f.claimed) + "</p><p><strong>What refuted it:</strong> " + em(f.refuted_by) +
+            "</p><p><strong>Why it was withdrawn:</strong> " + em(f.why_retracted) +
+            '</p><p class="mono src-line"><strong>Source:</strong> ' + esc(f.source) + "</p></div>";
+        }).join("");
+      host.appendChild(r);
+    }
+
+    var ok = el("div", "callout confirmed");
+    ok.innerHTML = "<h5>checked and confirmed</h5>" +
+      "<p>These were verified too, and they hold.</p>" +
+      D.confirmations.map(function (f) {
+        return "<p><strong>" + em(f.claim) + "</strong><br>" + em(f.result) +
+          '<br><span class="mono src-line">' + esc(f.source) + "</span></p>";
+      }).join("");
     host.appendChild(ok);
   })();
 

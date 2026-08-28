@@ -316,6 +316,17 @@ def gate_findings():
         for k in ("id", "claim", "result", "source"):
             if not f.get(k):
                 fail("findings", "confirmation %s is missing %s" % (f.get("id", "?"), k))
+    # A retracted claim carries a heavier burden than a live one: it has to say
+    # what was asserted, what killed it, and where that came from. Otherwise a
+    # retraction becomes a quiet delete, which is the thing D12 exists to stop.
+    for f in C.RETRACTIONS:
+        for k in ("id", "claimed", "refuted_by", "why_retracted", "source"):
+            if not f.get(k):
+                fail("findings", "retraction %s is missing %s" % (f.get("id", "?"), k))
+    live = {f["id"] for f in C.CORRECTIONS}
+    for f in C.RETRACTIONS:
+        if f["id"] in live:
+            fail("findings", "%s is listed as both a correction and a retraction" % f["id"])
 
 
 def gate_cost_model():
@@ -381,6 +392,7 @@ def main():
         "dates": dates,
         "cost_model": cost,
         "corrections": C.CORRECTIONS,
+        "retractions": C.RETRACTIONS,
         "confirmations": C.CONFIRMATIONS,
     }
     with open(VERIFICATION, "w") as f:
