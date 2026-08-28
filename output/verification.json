@@ -1,5 +1,5 @@
 {
-  "complete": true,
+  "complete": false,
   "confirmations": [
     {
       "claim": "\u00a710: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user \u2248 6.44 GB; eight users \u2248 51.54 GB.",
@@ -379,7 +379,9 @@
       "status": "verified"
     }
   },
-  "failures": [],
+  "failures": [
+    "[findings] retraction rope-sign is missing source"
+  ],
   "n_records": 32,
   "offline": false,
   "required": [
@@ -633,10 +635,10 @@
   ],
   "retractions": [
     {
+      "XX": "arXiv 2104.09864, \u00a73.2 and \u00a73.4.2.",
       "claimed": "An earlier draft of this page accused \u00a78 of an internal sign inconsistency: it derives R(i\u03b8)q \u00b7 R(j\u03b8)k = q \u00b7 R((j\u2212i)\u03b8)k and then states that the positional part of the score depends on i \u2212 j. The draft called it 'the kind of slip that survives review'.",
       "id": "rope-sign",
       "refuted_by": "The RoPE paper does the same thing, in the same document. It states its headline requirement as an inner product equal to g(x_m, x_n, m\u2212n) \u2014 query minus key, the lesson's i \u2212 j \u2014 while its own derivation produces the opposite-signed rotation R(\u0398, n\u2212m), and it uses n\u2212m as g's third argument elsewhere. Dependence on (i\u2212j) and dependence on (j\u2212i) are the same statement about the same quantity, and the lesson's actual claim \u2014 that the score depends on the distance between the tokens and is unchanged when both move together \u2014 is correct either way.",
-      "source": "arXiv 2104.09864, \u00a73.2 and \u00a73.4.2.",
       "why_retracted": "The accusation held the lesson to a standard the field's own canonical reference does not meet. That is not a correction, it is a pedantry, and publishing it would have been unfair. It is kept here rather than deleted because a page that lists only the checks that found something is not reporting a check \u2014 and because this is what the adversarial pass was for: it was an independent model, prompted to refute rather than confirm, that killed this one."
     }
   ]
