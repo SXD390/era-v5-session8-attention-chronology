@@ -1,0 +1,631 @@
+{
+  "complete": true,
+  "confirmations": [
+    {
+      "claim": "\u00a710: 48 layers, 8 KV heads, head_dim 128, bf16, 32,768 tokens -> one user \u2248 6.44 GB; eight users \u2248 51.54 GB.",
+      "id": "cache-formula",
+      "result": "Correct. Recomputed from the formula on every build: 6.4425 GB, and the build refuses to draw the cost plane if it ever stops matching.",
+      "source": "src/chronology.py kv_bytes(); gate_cost_model() in src/verify.py."
+    },
+    {
+      "claim": "\u00a711: with 8 query heads, GQA at 2 KV heads 'stores one quarter as many K/V heads as MHA', so its KV cache is four times smaller.",
+      "id": "gqa-ratio",
+      "result": "Correct, and it is the cleanest statement of why GQA is a baseline rather than an answer: it changes the constant, not the growth.",
+      "source": "\u00a710's formula is linear in kv_heads; 2/8 = 1/4."
+    },
+    {
+      "claim": "\u00a79 states what the V4 record establishes about DroPE and what it does not, and its widget 'deliberately does not simulate an unverified DroPE mechanism'.",
+      "id": "drope-boundary",
+      "result": "Correct, and it is the right handling. DroPE is the one entry on this timeline with no resolvable primary source, and this page draws the same boundary for the same reason rather than inventing a mechanism to fill the gap.",
+      "source": "LMS \u00a79."
+    }
+  ],
+  "corrections": [
+    {
+      "claim": "The delta rule dates from 2024. (Session transcript: 'that is how are this whole thing what we discuss is the delta net that paper came out in 2024'.)",
+      "finding": "Two different results are being collapsed into one date. The delta rule entered linear attention in 'Linear Transformers Are Secretly Fast Weight Programmers' (Schlag, Irie, Schmidhuber), arXiv v1 2021-02-22 \u2014 that paper identifies the additive write as a fast-weight update, shows it overflows the state's capacity, and replaces it with the read-then-write-the-difference rule the lesson demonstrates with 40 -> 55. The 2024 paper (Yang et al., arXiv v1 2024-06-10) is what made that rule *parallelisable* over sequence length, which is why it was usable at scale from 2024 and not from 2021. The rule itself is older than either: it is the Widrow-Hoff delta rule from 1960.",
+      "id": "delta-rule-date",
+      "severity": "substantive",
+      "source": "arXiv API v1 dates: 2102.11174 = 2021-02-22, 2406.06484 = 2024-06-10. Both checked by src/verify.py on every build.",
+      "where": "Session 8 transcript, \u00a76 discussion",
+      "why_it_matters": "The three-year gap is the interesting part of the story, not a rounding error. It is a clean example of an idea being correct and unusable at the same time, and of the bottleneck being the training algorithm rather than the mechanism."
+    },
+    {
+      "claim": "'The positional part of the score therefore depends on: i - j'",
+      "finding": "The derivation two lines above yields (j - i) and the text then states the dependence as (i - j). The section's actual claim \u2014 that the score depends on the distance between the tokens, and is unchanged when both move together \u2014 is correct either way, since the two differ only in sign. But the rotation the derivation produces is R((j-i)\u03b8), and the sign matters as soon as you ask whether a head can tell 'six tokens ahead' from 'six behind'.",
+      "id": "rope-sign",
+      "severity": "minor",
+      "source": "LMS \u00a78 text, quoted above. Verified in this page's own engine: assertion A3 shows the score is invariant when i and j shift together and changes when the gap changes.",
+      "where": "LMS \u00a78, immediately after deriving R(i\u03b8)q \u00b7 R(j\u03b8)k = q \u00b7 R((j-i)\u03b8)k",
+      "why_it_matters": "Small, and worth catching precisely because it is the kind of slip that survives review: both statements read as 'the distance', so nothing looks wrong."
+    },
+    {
+      "claim": "'compression -> fewer entries stored' \u2014 \u00a712 presents sequence compression as reducing what is stored, alongside top-k reducing what is read.",
+      "finding": "That is right for compression in general and needs care for the mechanism \u00a712 attributes it to. NSA's abstract claims speedups on decoding, forward and backward propagation and does not claim a KV-cache storage reduction \u2014 and its selected branch attends to the *original* tokens in the chosen blocks, so those tokens have to still be in the cache. The block summaries are an addition to what is stored, not a replacement for it. The saving NSA actually banks is in how much is read and computed per query, which is the compute bill, not the memory bill.",
+      "id": "nsa-which-bill",
+      "severity": "substantive",
+      "source": "NSA abstract (arXiv 2502.11089): 'substantial speedups over Full Attention on 64k-length sequences across decoding, forward propagation, and backward propagation'; no KV-cache storage claim. DeepSeek-V3.2-Exp announcement, 2025-09-29.",
+      "where": "LMS \u00a712",
+      "why_it_matters": "These are the two separate bills \u00a73 is careful to distinguish, so which one a mechanism pays down is the whole question. DeepSeek's later DSA gets a memory saving too, but it gets it by sitting on top of MLA \u2014 the latent cache \u2014 rather than from sparsity."
+    },
+    {
+      "claim": "Not an error in the lesson \u2014 a caveat this page adds, because ALiBi is on the required list and is usually described only by its headline result.",
+      "finding": "ALiBi's 'train short, test long' result is a *perplexity* result. Perplexity is dominated by the many easy local predictions and barely moves when one distant lookup fails, so a monotone recency penalty \u2014 which is what ALiBi is \u2014 can extrapolate beautifully on this metric while being structurally unable to retrieve something 40,000 tokens back.",
+      "id": "alibi-metric",
+      "severity": "context",
+      "source": "Press, Smith & Lewis, arXiv 2108.12409 \u2014 the extrapolation evaluation is perplexity, as stated in the paper's title and abstract.",
+      "where": "Required mechanism absent from the lesson body",
+      "why_it_matters": "This is \u00a715's own warning running the other way. The lesson says a needle-in-a-haystack pass is not a complete long-context evaluation; the converse is that a perplexity pass is not either, and it is the metric the extrapolation literature was built on."
+    }
+  ],
+  "cost_model": {
+    "lesson_check_gb": 6.4425
+  },
+  "dates": {
+    "alibi_2021": {
+      "api_published": "2021-08-27",
+      "api_title": "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation",
+      "arxiv_id": "2108.12409",
+      "date": "2021-08-27",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2108.12409",
+      "slug": "alibi_2021",
+      "status": "verified"
+    },
+    "attention_sinks_2023": {
+      "api_published": "2023-09-29",
+      "api_title": "Efficient Streaming Language Models with Attention Sinks",
+      "arxiv_id": "2309.17453",
+      "date": "2023-09-29",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2309.17453",
+      "slug": "attention_sinks_2023",
+      "status": "verified"
+    },
+    "bigbird_2020": {
+      "api_published": "2020-07-28",
+      "api_title": "Big Bird: Transformers for Longer Sequences",
+      "arxiv_id": "2007.14062",
+      "date": "2020-07-28",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2007.14062",
+      "slug": "bigbird_2020",
+      "status": "verified"
+    },
+    "delta_rule_2021": {
+      "api_published": "2021-02-22",
+      "api_title": "Linear Transformers Are Secretly Fast Weight Programmers",
+      "arxiv_id": "2102.11174",
+      "date": "2021-02-22",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2102.11174",
+      "slug": "delta_rule_2021",
+      "status": "verified"
+    },
+    "deltanet_parallel_2024": {
+      "api_published": "2024-06-10",
+      "api_title": "Parallelizing Linear Transformers with the Delta Rule over Sequence Length",
+      "arxiv_id": "2406.06484",
+      "date": "2024-06-10",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2406.06484",
+      "slug": "deltanet_parallel_2024",
+      "status": "verified"
+    },
+    "drope": {
+      "date": "2025-09-30",
+      "date_kind": "course_record",
+      "quoted_evidence": "LMS \u00a79: 'What the available record establishes: V4 trained at 8K, reportedly reached 256K, and used a step called DroPE before annealing. What the available record does not establish: the exact DroPE algorithm or which rotary dimensions it changes.'",
+      "slug": "drope",
+      "status": "course_record_unverifiable"
+    },
+    "dsa_2025": {
+      "date": "2025-09-29",
+      "date_kind": "vendor_release",
+      "primary_url": "https://api-docs.deepseek.com/news/news250929/",
+      "quoted_evidence": "DeepSeek official announcement dated 2025-09-29: DSA 'achieves fine-grained sparse attention with minimal impact on output quality - boosting long-context performance & reducing compute cost.' Tech report: https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf",
+      "slug": "dsa_2025",
+      "status": "manual"
+    },
+    "flashattention_2022": {
+      "api_published": "2022-05-27",
+      "api_title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "arxiv_id": "2205.14135",
+      "date": "2022-05-27",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2205.14135",
+      "slug": "flashattention_2022",
+      "status": "verified"
+    },
+    "gated_deltanet_2024": {
+      "api_published": "2024-12-09",
+      "api_title": "Gated Delta Networks: Improving Mamba2 with Delta Rule",
+      "arxiv_id": "2412.06464",
+      "date": "2024-12-09",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2412.06464",
+      "slug": "gated_deltanet_2024",
+      "status": "verified"
+    },
+    "gla_2023": {
+      "api_published": "2023-12-11",
+      "api_title": "Gated Linear Attention Transformers with Hardware-Efficient Training",
+      "arxiv_id": "2312.06635",
+      "date": "2023-12-11",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2312.06635",
+      "slug": "gla_2023",
+      "status": "verified"
+    },
+    "gqa_2023": {
+      "api_published": "2023-05-22",
+      "api_title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+      "arxiv_id": "2305.13245",
+      "date": "2023-05-22",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2305.13245",
+      "slug": "gqa_2023",
+      "status": "verified"
+    },
+    "learned_absolute_2017": {
+      "api_published": "2017-06-12",
+      "api_title": "Attention Is All You Need",
+      "arxiv_id": "1706.03762",
+      "date": "2017-06-12",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1706.03762",
+      "slug": "learned_absolute_2017",
+      "status": "verified"
+    },
+    "linear_attention_2020": {
+      "api_published": "2020-06-29",
+      "api_title": "Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention",
+      "arxiv_id": "2006.16236",
+      "date": "2020-06-29",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2006.16236",
+      "slug": "linear_attention_2020",
+      "status": "verified"
+    },
+    "linformer_2020": {
+      "api_published": "2020-06-08",
+      "api_title": "Linformer: Self-Attention with Linear Complexity",
+      "arxiv_id": "2006.04768",
+      "date": "2020-06-08",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2006.04768",
+      "slug": "linformer_2020",
+      "status": "verified"
+    },
+    "longformer_2020": {
+      "api_published": "2020-04-10",
+      "api_title": "Longformer: The Long-Document Transformer",
+      "arxiv_id": "2004.05150",
+      "date": "2020-04-10",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2004.05150",
+      "slug": "longformer_2020",
+      "status": "verified"
+    },
+    "mamba_2023": {
+      "api_published": "2023-12-01",
+      "api_title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+      "arxiv_id": "2312.00752",
+      "date": "2023-12-01",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2312.00752",
+      "slug": "mamba_2023",
+      "status": "verified"
+    },
+    "mha_2017": {
+      "api_published": "2017-06-12",
+      "api_title": "Attention Is All You Need",
+      "arxiv_id": "1706.03762",
+      "date": "2017-06-12",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1706.03762",
+      "slug": "mha_2017",
+      "status": "verified"
+    },
+    "mistral_swa_2023": {
+      "api_published": "2023-10-10",
+      "api_title": "Mistral 7B",
+      "arxiv_id": "2310.06825",
+      "date": "2023-10-10",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2310.06825",
+      "slug": "mistral_swa_2023",
+      "status": "verified"
+    },
+    "mla_2024": {
+      "api_published": "2024-05-07",
+      "api_title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+      "arxiv_id": "2405.04434",
+      "date": "2024-05-07",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2405.04434",
+      "slug": "mla_2024",
+      "status": "verified"
+    },
+    "mqa_2019": {
+      "api_published": "2019-11-06",
+      "api_title": "Fast Transformer Decoding: One Write-Head is All You Need",
+      "arxiv_id": "1911.02150",
+      "date": "2019-11-06",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1911.02150",
+      "slug": "mqa_2019",
+      "status": "verified"
+    },
+    "nsa_2025": {
+      "api_published": "2025-02-16",
+      "api_title": "Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention",
+      "arxiv_id": "2502.11089",
+      "date": "2025-02-16",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2502.11089",
+      "slug": "nsa_2025",
+      "status": "verified"
+    },
+    "ntk_aware_2023": {
+      "date": "2023-06",
+      "date_kind": "community_post",
+      "primary_url": "https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
+      "quoted_evidence": "bloc97. NTK-Aware Scaled RoPE allows LLaMA models to have extended (8k+) context size without any fine-tuning and minimal perplexity degradation., 2023a. URL https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
+      "slug": "ntk_aware_2023",
+      "status": "manual"
+    },
+    "performer_2020": {
+      "api_published": "2020-09-30",
+      "api_title": "Rethinking Attention with Performers",
+      "arxiv_id": "2009.14794",
+      "date": "2020-09-30",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2009.14794",
+      "slug": "performer_2020",
+      "status": "verified"
+    },
+    "reformer_2020": {
+      "api_published": "2020-01-13",
+      "api_title": "Reformer: The Efficient Transformer",
+      "arxiv_id": "2001.04451",
+      "date": "2020-01-13",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2001.04451",
+      "slug": "reformer_2020",
+      "status": "verified"
+    },
+    "relative_shaw_2018": {
+      "api_published": "2018-03-06",
+      "api_title": "Self-Attention with Relative Position Representations",
+      "arxiv_id": "1803.02155",
+      "date": "2018-03-06",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1803.02155",
+      "slug": "relative_shaw_2018",
+      "status": "verified"
+    },
+    "ring_attention_2023": {
+      "api_published": "2023-10-03",
+      "api_title": "Ring Attention with Blockwise Transformers for Near-Infinite Context",
+      "arxiv_id": "2310.01889",
+      "date": "2023-10-03",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2310.01889",
+      "slug": "ring_attention_2023",
+      "status": "verified"
+    },
+    "rope_2021": {
+      "api_published": "2021-04-20",
+      "api_title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+      "arxiv_id": "2104.09864",
+      "date": "2021-04-20",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2104.09864",
+      "slug": "rope_2021",
+      "status": "verified"
+    },
+    "rwkv_2023": {
+      "api_published": "2023-05-22",
+      "api_title": "RWKV: Reinventing RNNs for the Transformer Era",
+      "arxiv_id": "2305.13048",
+      "date": "2023-05-22",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2305.13048",
+      "slug": "rwkv_2023",
+      "status": "verified"
+    },
+    "sinusoidal_2017": {
+      "api_published": "2017-06-12",
+      "api_title": "Attention Is All You Need",
+      "arxiv_id": "1706.03762",
+      "date": "2017-06-12",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1706.03762",
+      "slug": "sinusoidal_2017",
+      "status": "verified"
+    },
+    "sparse_transformer_2019": {
+      "api_published": "2019-04-23",
+      "api_title": "Generating Long Sequences with Sparse Transformers",
+      "arxiv_id": "1904.10509",
+      "date": "2019-04-23",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1904.10509",
+      "slug": "sparse_transformer_2019",
+      "status": "verified"
+    },
+    "transformer_xl_2019": {
+      "api_published": "2019-01-09",
+      "api_title": "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context",
+      "arxiv_id": "1901.02860",
+      "date": "2019-01-09",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/1901.02860",
+      "slug": "transformer_xl_2019",
+      "status": "verified"
+    },
+    "yarn_2023": {
+      "api_published": "2023-08-31",
+      "api_title": "YaRN: Efficient Context Window Extension of Large Language Models",
+      "arxiv_id": "2309.00071",
+      "date": "2023-08-31",
+      "date_kind": "arxiv_v1",
+      "primary_url": "https://arxiv.org/abs/2309.00071",
+      "slug": "yarn_2023",
+      "status": "verified"
+    }
+  },
+  "failures": [],
+  "n_records": 32,
+  "offline": false,
+  "required": [
+    {
+      "covered_by": [
+        "mha_2017"
+      ],
+      "label": "Standard attention",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...what it contains, and the best matches contribute the most information. The standard scaled dot-product attention equation says exactly the same thing: Attention \u2061 ( Q , K , V ) = softmax \u2061 \u2063 ( Q K T d k ) V \\o...",
+        "...ll the temperature to watch the prediction sharpen and spread. Mechanically, standard scaled dot-product attention is only four steps. Score. Compare the current query with every key using a dot product. One qu...",
+        "...Host it wherever you like: Netlify, Vercel or anything equivalent. Start with standard scaled dot-product attention. Do not start with GQA, RoPE or DeltaNet and assume the reader already understands what they modi..."
+      ],
+      "lesson_name_hits": 102,
+      "lesson_teach_hits": 11,
+      "slug": "standard_attention"
+    },
+    {
+      "covered_by": [
+        "learned_absolute_2017"
+      ],
+      "label": "Absolute learned positions",
+      "lesson_coverage": "named_only",
+      "lesson_evidence": [
+        "...istance to see the relative angle and score change. Then move both tokens together: their absolute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand beca...",
+        "...strong enough to carry forward. What the current evidence already settles A stored absolute position table is out. Session 7 already showed the hard length wall it creates. GQA alone is not enough for the tar...",
+        "...istance to see the relative angle and score change. Then move both tokens together: their absolute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand beca..."
+      ],
+      "lesson_name_hits": 4,
+      "lesson_teach_hits": 0,
+      "slug": "absolute_learned_positions"
+    },
+    {
+      "covered_by": [
+        "sinusoidal_2017"
+      ],
+      "label": "Sinusoidal",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "sinusoidal"
+    },
+    {
+      "covered_by": [
+        "rope_2021"
+      ],
+      "label": "RoPE",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rotate by 0 \u00d7 \u03b8 position 1 \u2192 rotate by 1 \u00d7 \u03b8 position 2...",
+        "...x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rotate by 0 \u00d7 \u03b8 position 1 \u2192 rotate by 1 \u00d7 \u03b8 position 2...",
+        "...key and view them as one arrow on a 2D plane: (x0, x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rota..."
+      ],
+      "lesson_name_hits": 29,
+      "lesson_teach_hits": 5,
+      "slug": "rope"
+    },
+    {
+      "covered_by": [
+        "alibi_2021"
+      ],
+      "label": "ALiBi",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "alibi"
+    },
+    {
+      "covered_by": [
+        "mqa_2019"
+      ],
+      "label": "MQA",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...fixed, its KV cache is therefore four times smaller. The one-K/V-head extreme is called multi-query attention (MQA) . It saves even more cache, although more sharing can affect model quality. The widget below compares m...",
+        "...fixed, its KV cache is therefore four times smaller. The one-K/V-head extreme is called multi-query attention (MQA) . It saves even more cache, although more sharing can affect model quality. The widget below compares m...",
+        "...ctors to the cache. GQA keeps the different query heads, but lets several of them share one K/V head: query heads 1, 2, 3, 4 \u2500\u2500> shared K/V head A query heads 5, 6, 7, 8 \u2500\u2500> shared K/V head B The query he..."
+      ],
+      "lesson_name_hits": 5,
+      "lesson_teach_hits": 2,
+      "slug": "mqa"
+    },
+    {
+      "covered_by": [
+        "gqa_2023"
+      ],
+      "label": "GQA",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...housand 10. The cache bill, done properly One user's cache becomes every user's cache 11. Grouped-query attention, and why it is the baseline rather than the answer 12. Compressing the sequence itself 13. Schedules across d...",
+        "...its GQA yardstick. The next section changes one factor\u2014 kv_heads \u2014and shows exactly what grouped-query attention saves. A progressive cache formula. Use Next multiplier to see why each factor exists. Then change co...",
+        "...The architecture stays fixed so the two serving multipliers remain easy to see. 11. Grouped-query attention, and why it is the baseline rather than the answer Section 10 gave us the KV-cache formula. For this sectio..."
+      ],
+      "lesson_name_hits": 17,
+      "lesson_teach_hits": 6,
+      "slug": "gqa"
+    },
+    {
+      "covered_by": [
+        "longformer_2020",
+        "mistral_swa_2023"
+      ],
+      "label": "Sliding window",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "sliding_window"
+    },
+    {
+      "covered_by": [
+        "attention_sinks_2023"
+      ],
+      "label": "Attention sinks",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "attention_sinks"
+    },
+    {
+      "covered_by": [
+        "ntk_aware_2023"
+      ],
+      "label": "NTK-aware scaling",
+      "lesson_coverage": "named_only",
+      "lesson_evidence": [
+        "...h, either because the model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not usefu...",
+        "...h, either because the model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not usefu..."
+      ],
+      "lesson_name_hits": 1,
+      "lesson_teach_hits": 0,
+      "slug": "ntk_aware_scaling"
+    },
+    {
+      "covered_by": [
+        "yarn_2023"
+      ],
+      "label": "YaRN",
+      "lesson_coverage": "named_only",
+      "lesson_evidence": [
+        "...model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not useful if one sequenc...",
+        "...model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not useful if one sequenc..."
+      ],
+      "lesson_name_hits": 1,
+      "lesson_teach_hits": 0,
+      "slug": "yarn"
+    },
+    {
+      "covered_by": [
+        "linear_attention_2020"
+      ],
+      "label": "Linear attention",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...ct softmax needs the whole score list after the query arrives. This opens the door to linear attention : replace a growing exact history with a fixed-size state and make sequence work grow linearly rather than qu...",
+        "...ole new answer produces 95 instead. 7. The other lever: do not look at everything Linear attention changed the kind of memory the model uses. Sparse attention takes a different route: Keep normal softmax...",
+        "...may have sounded like a complete replacement for the others: standard attention OR linear attention OR sparse attention But a deep model does not have to make that choice once for the whole network...."
+      ],
+      "lesson_name_hits": 4,
+      "lesson_teach_hits": 10,
+      "slug": "linear_attention"
+    },
+    {
+      "covered_by": [
+        "delta_rule_2021"
+      ],
+      "label": "The delta rule",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...k So what happened to softmax? 5. A new state can still carry the old contribution 6. The delta rule: write only what needs to change 7. The other lever: do not look at everything 8. Position, and the part that...",
+        "...the session: Section 5 \u2192 naive state writes accumulate and interfere Section 6 \u2192 the delta rule learns to correct old state Section 7 \u2192 sparse attention keeps softmax but reads fewer keys Section 13 \u2192...",
+        "...fore returns 95 instead of 55 . There are never two separate state matrices. 6. The delta rule: write only what needs to change The arithmetic is simple. We discuss it because a fixed-size attention sta..."
+      ],
+      "lesson_name_hits": 13,
+      "lesson_teach_hits": 6,
+      "slug": "delta_rule"
+    },
+    {
+      "covered_by": [
+        "gated_deltanet_2024"
+      ],
+      "label": "Gated DeltaNet",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "gated_deltanet"
+    },
+    {
+      "covered_by": [
+        "mla_2024"
+      ],
+      "label": "MLA",
+      "lesson_coverage": "absent",
+      "lesson_evidence": [],
+      "lesson_name_hits": 0,
+      "lesson_teach_hits": 0,
+      "slug": "mla"
+    },
+    {
+      "covered_by": [
+        "sparse_transformer_2019",
+        "nsa_2025"
+      ],
+      "label": "Sparse and top-k attention",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...hat one query has twelve earlier tokens it could look at. Full attention uses all twelve. Top-k attention keeps only the k keys with the highest scores and drops the rest before forming the output. For one query,...",
+        "...inal attention calculation uses far fewer value vectors. full attention: use T values top-k attention: use k values, where k << T This can work when most of the useful attention is concentrated on a few tokens...",
+        "...hat one query has twelve earlier tokens it could look at. Full attention uses all twelve. Top-k attention keeps only the k keys with the highest scores and drops the rest before forming the output. For one query,..."
+      ],
+      "lesson_name_hits": 20,
+      "lesson_teach_hits": 5,
+      "slug": "sparse_and_topk_attention"
+    },
+    {
+      "covered_by": [
+        "nsa_2025",
+        "dsa_2025"
+      ],
+      "label": "DeepSeek's compressed sparse attention",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...wer heads for each position; sequence compression stores fewer positions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summar...",
+        "...wer heads for each position; sequence compression stores fewer positions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summar...",
+        "...tions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summary. It selects only the top-k summaries that look most r..."
+      ],
+      "lesson_name_hits": 7,
+      "lesson_teach_hits": 10,
+      "slug": "deepseek_compressed_sparse_attention"
+    },
+    {
+      "covered_by": [
+        "drope"
+      ],
+      "label": "DroPE",
+      "lesson_coverage": "explained",
+      "lesson_evidence": [
+        "...pped RoPE adds position by turning vectors The implementation detail people often miss 9. DroPE, and how eight thousand became two hundred and fifty-six thousand 10. The cache bill, done properly One user'...",
+        "...olute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand became two hundred and fifty-six thousand RoPE solved one positional problem: it re...",
+        "...t guaranteed just because the positional formula keeps producing numbers. This is where DroPE appears in the V4 record. The reported training story is: trained context: 8K reported context: 256K..."
+      ],
+      "lesson_name_hits": 12,
+      "lesson_teach_hits": 12,
+      "slug": "drope"
+    }
+  ]
+}

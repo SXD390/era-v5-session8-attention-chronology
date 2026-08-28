@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How attention works now — a chronology</title>
+<meta name="description" content="Every modern attention mechanism, in the order it was launched: what problem existed, what somebody changed, what got cheaper, what got worse. Every date checked against a primary source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">ERA V5 &middot; Session 8 &middot; Modern attention variants</div>
+    <h1>How attention works <em>now</em></h1>
+    <p class="lede">
+      Attention solved one problem and sent two bills. Everything since has been an attempt to
+      reduce one of them without giving up too much of what the first mechanism bought.
+      This is that argument in the order it actually happened &mdash;
+      <strong>what existed, what broke, what somebody changed, what got cheaper, and what got worse.</strong>
+    </p>
+    <div class="gates" id="gates"></div>
+  </div>
+</header>
+
+<!-- ============================ 1. START HERE ============================ -->
+<section id="standard">
+  <div class="wrap">
+    <div class="sec-no">01 &mdash; Start here</div>
+    <h2 class="sec-h">Scaled dot-product attention</h2>
+    <p class="sec-p">
+      Nothing below makes sense without this. Each token asks a question, every other token advertises
+      what it holds, and the best matches contribute the most information. Six steps, and a real
+      8&times;8 layer runs them live below &mdash; the numbers in the grid are computed in your browser,
+      not drawn. Step through them, then turn the mask off and watch weight land on tokens that have
+      not happened yet.
+    </p>
+
+    <div class="engine">
+      <div class="stage">
+        <div class="steps" id="steps" role="tablist"></div>
+        <div class="grid-wrap"><div id="matrix"></div></div>
+        <p class="cap" id="stepcap"></p>
+      </div>
+
+      <div class="knobs">
+        <div class="knob">
+          <label>Position scheme <b id="v-pos">none</b></label>
+          <select id="k-pos">
+            <option value="none">none — attention is order-blind</option>
+            <option value="learned">learned absolute (2017)</option>
+            <option value="sinusoidal">sinusoidal (2017)</option>
+            <option value="rope">RoPE (2021)</option>
+            <option value="alibi">ALiBi (2021)</option>
+          </select>
+        </div>
+        <div class="knob">
+          <label>What each query may read <b id="v-mask">causal</b></label>
+          <select id="k-mask">
+            <option value="causal">causal — everything earlier</option>
+            <option value="none">no mask — including the future</option>
+            <option value="sliding">sliding window</option>
+            <option value="sliding_sink">sliding window + attention sink</option>
+            <option value="topk">top-k over all earlier keys</option>
+            <option value="block_topk">top-k over compressed blocks</option>
+            <option value="strided">fixed stride (Sparse Transformer)</option>
+          </select>
+        </div>
+        <div class="knob">
+          <label>KV heads (MHA &rarr; GQA &rarr; MQA) <b id="v-kv">8</b></label>
+          <input type="range" id="k-kv" min="1" max="8" step="1" value="8">
+        </div>
+        <div class="knob">
+          <label>Softmax <b id="v-sm">on</b></label>
+          <select id="k-sm"><option value="1">on — weights compete, sum to one</option>
+            <option value="0">off — unlocks a fixed-size state (§4)</option></select>
+        </div>
+        <div class="knob">
+          <label>Window / k <b id="v-w">3</b></label>
+          <input type="range" id="k-w" min="1" max="7" step="1" value="3">
+        </div>
+        <div class="outvec" id="outvec"></div>
+      </div>
+    </div>
+
+    <h3 class="sec-h" style="font-size:22px;margin-top:44px">Four claims this page checks rather than asserts</h3>
+    <p class="sec-p" style="margin-bottom:18px">
+      Each is something the lesson states. Each is recomputed in your browser every time this page
+      loads. If one fails it says FAIL &mdash; it does not keep animating a claim it cannot support.
+    </p>
+    <div class="asserts" id="asserts"></div>
+  </div>
+</section>
+
+<!-- ============================ 2. TWO BILLS ============================= -->
+<section id="bills">
+  <div class="wrap">
+    <div class="sec-no">02 &mdash; The two bills</div>
+    <h2 class="sec-h">Everything below is an attempt to reduce one of these</h2>
+    <p class="sec-p">
+      <strong>Compute</strong> grows about as T&sup2; and is paid while training and on the first pass
+      over a prompt. <strong>KV-cache memory</strong> grows about as T, and is paid <em>per user, for
+      as long as their conversation is alive</em> &mdash; model weights are loaded once and shared, a
+      conversation history is not. They are different bills, they grow at different rates, and they
+      come due at different moments. Almost every disagreement about attention architecture is really
+      a disagreement about which one is binding.
+    </p>
+    <p class="sec-p">
+      The plane on the right places every mechanism on those two axes at a context length you choose.
+      It is drawn from &sect;10's own formula &mdash;
+      <code>2 &times; layers &times; kv_heads &times; head_dim &times; T &times; bytes</code> &mdash;
+      evaluated on the lesson's own reference model, and the build refuses to draw it unless that
+      formula first reproduces the lesson's worked answer of 6.44&nbsp;GB.
+      Scroll the timeline and the plane follows.
+    </p>
+  </div>
+</section>
+
+<!-- ============================= 3. TIMELINE ============================= -->
+<section id="timeline">
+  <div class="wrap">
+    <div class="sec-no">03 &mdash; The chronology</div>
+    <h2 class="sec-h">In the order they were launched</h2>
+    <p class="sec-p">
+      Not in teaching order, and not grouped into a taxonomy &mdash; by date, so the priorities of the
+      field are visible as they move: exact global attention, then cheaper decoding memory, then
+      position, then length, then recurrence coming back, then sparsity coming back, then compression
+      getting more aggressive. Two things are worth watching for. The cache bill was named in
+      <strong>2019</strong> and largely ignored until 2023. And in <strong>2022</strong> the field
+      changed its mind: an engineering result made exact attention cheap enough that several of the
+      approximations above it stopped being worth their quality cost.
+    </p>
+
+    <div class="tl">
+      <div id="cards"></div>
+      <aside class="rail">
+        <div class="plane">
+          <h4>The two bills, at one context length</h4>
+          <canvas id="plane" width="800" height="640"></canvas>
+          <div class="tslider">
+            <label for="k-T">context length T <b id="v-T">32,768</b></label>
+            <input type="range" id="k-T" min="0" max="14" step="1" value="5">
+          </div>
+          <div class="legend">
+            <span><i style="background:#f0932b"></i>cost</span>
+            <span><i style="background:#a78bfa"></i>position (no cost coordinate)</span>
+            <span><i style="background:#4ade80"></i>infrastructure</span>
+          </div>
+          <div class="readout" id="readout"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4. REACH ============================== -->
+<section id="reach">
+  <div class="wrap">
+    <div class="sec-no">04 &mdash; The other axis</div>
+    <h2 class="sec-h">Position: defined is not earned</h2>
+    <p class="sec-p">
+      Position schemes are missing from the plane above, deliberately. RoPE does not change your
+      compute bill or your cache bill, and giving it a coordinate on those axes would be an invented
+      number dressed as a measurement. What they change is <em>reach</em> &mdash; and reach has two
+      separate questions hiding inside it, which &sect;9 separates and most marketing does not:
+      is the positional rule <strong>defined</strong> at the target length, and has the model
+      <strong>earned</strong> the ability to use it there? A lookup table fails the first. RoPE passes
+      the first and fails the second. Everything from 2023 onward is an attempt to pass both cheaply.
+    </p>
+    <div class="tbl-wrap"><table class="data" id="reach-tbl"></table></div>
+  </div>
+</section>
+
+<!-- ============================== 5. AUDIT ============================== -->
+<section id="audit">
+  <div class="wrap">
+    <div class="sec-no">05 &mdash; Coverage</div>
+    <h2 class="sec-h">What the lesson taught, and what it required</h2>
+    <p class="sec-p">
+      The assignment names eighteen mechanisms as a minimum. The lesson body teaches nine of them.
+      That is not a complaint &mdash; it is the assignment: <em>"how will you know it missed something?
+      By actually studying it."</em> The table below is generated by scanning the lesson text itself
+      for each mechanism, not by anyone deciding what counts. It distinguishes a mechanism being
+      <em>explained</em> from one merely <em>named</em>, because a raw keyword count cannot: the lesson
+      says "a stored absolute position table is out" and calls RoPE a replacement for "a finite lookup
+      table", which is four mentions of absolute positions and no explanation of them.
+      The matched text is shown so you can check every verdict.
+    </p>
+    <div class="tbl-wrap"><table class="data" id="audit-tbl"></table></div>
+  </div>
+</section>
+
+<!-- ============================ 6. CORRECTIONS ========================== -->
+<section id="corrections">
+  <div class="wrap">
+    <div class="sec-no">06 &mdash; Corrections</div>
+    <h2 class="sec-h">Things this page checked and found different</h2>
+    <p class="sec-p">
+      The assignment asks for every launch date to be checked against a primary source, and adds:
+      <em>"If I have made one here, catch that too."</em> These are the differences that turned up, with
+      the source for each. They are small and they are the point &mdash; dates are exactly where a
+      confident sentence goes wrong.
+    </p>
+    <div id="corrections-list"></div>
+  </div>
+</section>
+
+<!-- ============================== 7. SOURCES ============================ -->
+<section id="sources">
+  <div class="wrap">
+    <div class="sec-no">07 &mdash; Sources</div>
+    <h2 class="sec-h">Every date, and where it came from</h2>
+    <p class="sec-p">
+      Dates marked <span class="badge ver" style="display:inline-block">arXiv v1</span> were fetched
+      from the arXiv API by <code>src/verify.py</code> and compared against the value written in
+      <code>src/chronology.py</code>. A mismatch fails the build, so none of these can be wrong by
+      accident. Three entries cannot be verified that way and say so.
+    </p>
+    <div class="tbl-wrap"><table class="data" id="sources-tbl"></table></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p id="foot"></p>
+    <p style="margin-top:14px">
+      Built for ERA V5 Session 8. The page is generated from a verified record:
+      <code>src/chronology.py</code> holds every claim, <code>src/verify.py</code> gates it, and
+      <code>src/build_data.py</code> refuses to emit anything if a gate fails.
+      Source and method: see the repository README.
+    </p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="plot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

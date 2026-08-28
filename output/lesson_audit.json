@@ -1,0 +1,357 @@
+{
+  "audit": {
+    "absolute_learned_positions": {
+      "evidence": [
+        "...istance to see the relative angle and score change. Then move both tokens together: their absolute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand beca...",
+        "...strong enough to carry forward. What the current evidence already settles A stored absolute position table is out. Session 7 already showed the hard length wall it creates. GQA alone is not enough for the tar...",
+        "...istance to see the relative angle and score change. Then move both tokens together: their absolute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand beca..."
+      ],
+      "label": "Absolute learned positions",
+      "name_hits": 4,
+      "probes": {
+        "name": [
+          "absolute position",
+          "lookup table",
+          "lookup-table"
+        ],
+        "teach": [
+          "learned position embedding",
+          "one row per position",
+          "trainable position table",
+          "learned absolute"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "named_only"
+    },
+    "alibi": {
+      "evidence": [],
+      "label": "ALiBi",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "ALiBi"
+        ],
+        "teach": [
+          "linear bias",
+          "ALiBi"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "attention_sinks": {
+      "evidence": [],
+      "label": "Attention sinks",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "attention sink",
+          "sink token"
+        ],
+        "teach": [
+          "attention sink"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "deepseek_compressed_sparse_attention": {
+      "evidence": [
+        "...wer heads for each position; sequence compression stores fewer positions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summar...",
+        "...wer heads for each position; sequence compression stores fewer positions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summar...",
+        "...tions. DeepSeek-V4's Compressed Sparse Attention adds a second saving. After making the block summaries, it does not run expensive attention over every summary. It selects only the top-k summaries that look most r..."
+      ],
+      "label": "DeepSeek's compressed sparse attention",
+      "name_hits": 7,
+      "probes": {
+        "name": [
+          "compressed sparse",
+          "sequence compression"
+        ],
+        "teach": [
+          "Compressed Sparse Attention",
+          "block summaries",
+          "sequence compression"
+        ]
+      },
+      "teach_hits": 10,
+      "verdict": "explained"
+    },
+    "delta_rule": {
+      "evidence": [
+        "...k So what happened to softmax? 5. A new state can still carry the old contribution 6. The delta rule: write only what needs to change 7. The other lever: do not look at everything 8. Position, and the part that...",
+        "...the session: Section 5 \u2192 naive state writes accumulate and interfere Section 6 \u2192 the delta rule learns to correct old state Section 7 \u2192 sparse attention keeps softmax but reads fewer keys Section 13 \u2192...",
+        "...fore returns 95 instead of 55 . There are never two separate state matrices. 6. The delta rule: write only what needs to change The arithmetic is simple. We discuss it because a fixed-size attention sta..."
+      ],
+      "label": "The delta rule",
+      "name_hits": 13,
+      "probes": {
+        "name": [
+          "delta rule",
+          "delta"
+        ],
+        "teach": [
+          "delta rule",
+          "write only that difference",
+          "write the correction"
+        ]
+      },
+      "teach_hits": 6,
+      "verdict": "explained"
+    },
+    "drope": {
+      "evidence": [
+        "...pped RoPE adds position by turning vectors The implementation detail people often miss 9. DroPE, and how eight thousand became two hundred and fifty-six thousand 10. The cache bill, done properly One user'...",
+        "...olute positions change, but their distance, relative angle and score stay fixed. 9. DroPE, and how eight thousand became two hundred and fifty-six thousand RoPE solved one positional problem: it re...",
+        "...t guaranteed just because the positional formula keeps producing numbers. This is where DroPE appears in the V4 record. The reported training story is: trained context: 8K reported context: 256K..."
+      ],
+      "label": "DroPE",
+      "name_hits": 12,
+      "probes": {
+        "name": [
+          "DroPE"
+        ],
+        "teach": [
+          "DroPE"
+        ]
+      },
+      "teach_hits": 12,
+      "verdict": "explained"
+    },
+    "gated_deltanet": {
+      "evidence": [],
+      "label": "Gated DeltaNet",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "Gated DeltaNet"
+        ],
+        "teach": [
+          "Gated DeltaNet",
+          "gated delta"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "gqa": {
+      "evidence": [
+        "...housand 10. The cache bill, done properly One user's cache becomes every user's cache 11. Grouped-query attention, and why it is the baseline rather than the answer 12. Compressing the sequence itself 13. Schedules across d...",
+        "...its GQA yardstick. The next section changes one factor\u2014 kv_heads \u2014and shows exactly what grouped-query attention saves. A progressive cache formula. Use Next multiplier to see why each factor exists. Then change co...",
+        "...The architecture stays fixed so the two serving multipliers remain easy to see. 11. Grouped-query attention, and why it is the baseline rather than the answer Section 10 gave us the KV-cache formula. For this sectio..."
+      ],
+      "label": "GQA",
+      "name_hits": 17,
+      "probes": {
+        "name": [
+          "GQA"
+        ],
+        "teach": [
+          "grouped-query attention",
+          "share one K/V head",
+          "shared K/V head"
+        ]
+      },
+      "teach_hits": 6,
+      "verdict": "explained"
+    },
+    "linear_attention": {
+      "evidence": [
+        "...ct softmax needs the whole score list after the query arrives. This opens the door to linear attention : replace a growing exact history with a fixed-size state and make sequence work grow linearly rather than qu...",
+        "...ole new answer produces 95 instead. 7. The other lever: do not look at everything Linear attention changed the kind of memory the model uses. Sparse attention takes a different route: Keep normal softmax...",
+        "...may have sounded like a complete replacement for the others: standard attention OR linear attention OR sparse attention But a deep model does not have to make that choice once for the whole network...."
+      ],
+      "label": "Linear attention",
+      "name_hits": 4,
+      "probes": {
+        "name": [
+          "linear attention"
+        ],
+        "teach": [
+          "linear attention",
+          "running state",
+          "fixed-size state"
+        ]
+      },
+      "teach_hits": 10,
+      "verdict": "explained"
+    },
+    "mla": {
+      "evidence": [],
+      "label": "MLA",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "MLA",
+          "latent attention"
+        ],
+        "teach": [
+          "latent attention",
+          "Multi-head Latent"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "mqa": {
+      "evidence": [
+        "...fixed, its KV cache is therefore four times smaller. The one-K/V-head extreme is called multi-query attention (MQA) . It saves even more cache, although more sharing can affect model quality. The widget below compares m...",
+        "...fixed, its KV cache is therefore four times smaller. The one-K/V-head extreme is called multi-query attention (MQA) . It saves even more cache, although more sharing can affect model quality. The widget below compares m...",
+        "...ctors to the cache. GQA keeps the different query heads, but lets several of them share one K/V head: query heads 1, 2, 3, 4 \u2500\u2500> shared K/V head A query heads 5, 6, 7, 8 \u2500\u2500> shared K/V head B The query he..."
+      ],
+      "label": "MQA",
+      "name_hits": 5,
+      "probes": {
+        "name": [
+          "MQA"
+        ],
+        "teach": [
+          "multi-query attention",
+          "one K/V head"
+        ]
+      },
+      "teach_hits": 2,
+      "verdict": "explained"
+    },
+    "ntk_aware_scaling": {
+      "evidence": [
+        "...h, either because the model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not usefu...",
+        "...h, either because the model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not usefu..."
+      ],
+      "label": "NTK-aware scaling",
+      "name_hits": 1,
+      "probes": {
+        "name": [
+          "NTK-aware",
+          "NTK aware"
+        ],
+        "teach": [
+          "NTK-aware scaling changes",
+          "changing the base"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "named_only"
+    },
+    "rope": {
+      "evidence": [
+        "...x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rotate by 0 \u00d7 \u03b8 position 1 \u2192 rotate by 1 \u00d7 \u03b8 position 2...",
+        "...x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rotate by 0 \u00d7 \u03b8 position 1 \u2192 rotate by 1 \u00d7 \u03b8 position 2...",
+        "...key and view them as one arrow on a 2D plane: (x0, x1) \u2192 one 2D arrow Choose a small rotation angle \u03b8 for each step in the sequence. Then rotate the arrow according to the token's position: position 0 \u2192 rota..."
+      ],
+      "label": "RoPE",
+      "name_hits": 29,
+      "probes": {
+        "name": [
+          "RoPE"
+        ],
+        "teach": [
+          "rotate the arrow",
+          "rotation angle",
+          "relative rotation",
+          "rotary"
+        ]
+      },
+      "teach_hits": 5,
+      "verdict": "explained"
+    },
+    "sinusoidal": {
+      "evidence": [],
+      "label": "Sinusoidal",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "sinusoidal",
+          "sine and cosine"
+        ],
+        "teach": [
+          "sinusoidal"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "sliding_window": {
+      "evidence": [],
+      "label": "Sliding window",
+      "name_hits": 0,
+      "probes": {
+        "name": [
+          "sliding window",
+          "window of"
+        ],
+        "teach": [
+          "sliding window",
+          "sliding-window"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "absent"
+    },
+    "sparse_and_topk_attention": {
+      "evidence": [
+        "...hat one query has twelve earlier tokens it could look at. Full attention uses all twelve. Top-k attention keeps only the k keys with the highest scores and drops the rest before forming the output. For one query,...",
+        "...inal attention calculation uses far fewer value vectors. full attention: use T values top-k attention: use k values, where k << T This can work when most of the useful attention is concentrated on a few tokens...",
+        "...hat one query has twelve earlier tokens it could look at. Full attention uses all twelve. Top-k attention keeps only the k keys with the highest scores and drops the rest before forming the output. For one query,..."
+      ],
+      "label": "Sparse and top-k attention",
+      "name_hits": 20,
+      "probes": {
+        "name": [
+          "sparse attention",
+          "top-k"
+        ],
+        "teach": [
+          "top-k attention",
+          "keep the best k",
+          "highest k survive"
+        ]
+      },
+      "teach_hits": 5,
+      "verdict": "explained"
+    },
+    "standard_attention": {
+      "evidence": [
+        "...what it contains, and the best matches contribute the most information. The standard scaled dot-product attention equation says exactly the same thing: Attention \u2061 ( Q , K , V ) = softmax \u2061 \u2063 ( Q K T d k ) V \\o...",
+        "...ll the temperature to watch the prediction sharpen and spread. Mechanically, standard scaled dot-product attention is only four steps. Score. Compare the current query with every key using a dot product. One qu...",
+        "...Host it wherever you like: Netlify, Vercel or anything equivalent. Start with standard scaled dot-product attention. Do not start with GQA, RoPE or DeltaNet and assume the reader already understands what they modi..."
+      ],
+      "label": "Standard attention",
+      "name_hits": 102,
+      "probes": {
+        "name": [
+          "attention"
+        ],
+        "teach": [
+          "scaled dot-product",
+          "causal mask",
+          "weighted sum"
+        ]
+      },
+      "teach_hits": 11,
+      "verdict": "explained"
+    },
+    "yarn": {
+      "evidence": [
+        "...model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not useful if one sequenc...",
+        "...model was trained there natively or because a method such as DroPE, NTK-aware scaling or YaRN extended it successfully. 2. The cache must fit A theoretical 1M-token model is not useful if one sequenc..."
+      ],
+      "label": "YaRN",
+      "name_hits": 1,
+      "probes": {
+        "name": [
+          "YaRN"
+        ],
+        "teach": [
+          "YaRN works",
+          "by-parts"
+        ]
+      },
+      "teach_hits": 0,
+      "verdict": "named_only"
+    }
+  },
+  "source": "Axiom \u2014 Learning OS.html",
+  "source_sha256": "bd503c7336f7afc4fd663145e13ea5be065c9fba0419e825513bd460946b0e40"
+}
