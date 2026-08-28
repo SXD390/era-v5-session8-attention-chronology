@@ -82,7 +82,7 @@ window.S8 = {
    ],
    "short": "Learned absolute",
    "slug": "learned_absolute_2017",
-   "venue": "NeurIPS 2017",
+   "venue": "NeurIPS 2017 (transformer); ICML 2017 (ConvS2S)",
    "verification": {
     "api_published": "2017-06-12",
     "api_title": "Attention Is All You Need",
@@ -379,7 +379,7 @@ window.S8 = {
    "gives_up": "Distant information now arrives *through* intermediate layers rather than directly, so it is summarised at each hop rather than read exactly. The global set has to be specified by a human who knows the task — which does not generalise to an open-ended decoder.",
    "has_cost": true,
    "lesson": null,
-   "mechanism": "Each token attends to a window of w neighbours (plus dilated windows in some heads to widen the reach for free), and a small hand-chosen set of *global* tokens attend to everything and are attended to by everything. The global set is task-specific: the question tokens in QA, the classification token in a classifier.",
+   "mechanism": "Each token attends to a window of w neighbours (with dilated windows on a couple of heads in the upper layers to widen the reach — the paper uses that for character-level modelling and reports dilation *hurting* in the pretrain-finetune setting, so it is not a free win), and a small hand-chosen set of *global* tokens attend to everything and are attended to by everything. The global set is task-specific: the question tokens in QA, the classification token in a classifier.",
    "name": "Sliding window + global tokens",
    "next_problem": "In a decoder you cannot know in advance which tokens deserve to be global.",
    "order": 1,
@@ -669,7 +669,7 @@ window.S8 = {
    "arxiv_id": "2108.12409",
    "authors": "Press, Smith, Lewis",
    "axis": "position",
-   "buys": "Train short, test long — the paper trains at 1,024 and evaluates at 2,048 and beyond with no degradation in perplexity, at a cost of zero parameters and essentially zero runtime. Simpler than every alternative on this list.",
+   "buys": "Train short, test long, stated carefully: a model trained at 1,024 reaches the same perplexity at 2,048 as a sinusoidal model *trained* at 2,048, and holds up out to around 10k tokens. Zero parameters, essentially zero runtime, and simpler than every alternative on this list. It is not unlimited — perplexity bottoms out at roughly twice the training length and rises after that.",
    "choose_when": "Locality-dominated workloads where cheap length robustness matters more than distant lookup.",
    "covers": [
     "alibi"
@@ -688,7 +688,7 @@ window.S8 = {
    "next_problem": "The evaluation that made ALiBi look like a solved problem was perplexity. Perplexity is dominated by the many local predictions and barely moves when one distant lookup fails, so a method can extrapolate perfectly on this metric and still be unable to retrieve. Later needle-style evaluations separate the two. This is §15's point — 'a successful needle-in-a-haystack test is useful, but it is not a complete long-context evaluation' — running in the other direction.",
    "order": 2,
    "paper": "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation",
-   "problem": "The paper begins by *measuring* the thing the 2017 paper only hoped for: how well does each position method work past its training length? Sinusoidal, rotary and learned encodings all degrade. Extrapolation had been assumed rather than tested.",
+   "problem": "The paper begins by *measuring* the thing the 2017 paper only hoped for: how well does each position method work past its training length? Sinusoidal, rotary and T5's learned relative bias all degrade. Learned *absolute* embeddings are not in that comparison, because past the end of the table there is nothing left to evaluate. Extrapolation had been assumed rather than tested.",
    "reach": {
     "defined_beyond_training": true,
     "earned_beyond_training": true,
@@ -715,7 +715,7 @@ window.S8 = {
   {
    "addition": true,
    "arxiv_id": "2205.14135",
-   "authors": "Dao, Fu, Ermon, Rudra, Re",
+   "authors": "Dao, Fu, Ermon, Rudra, Ré",
    "axis": "infrastructure",
    "buys": "Large wall-clock speedups and, crucially, O(T) memory instead of O(T^2) — which is what actually unlocked long contexts. Exact attention, so nothing is traded away in quality.",
    "choose_when": "Always, if a kernel exists for your hardware. It is not a design choice; it is the baseline now.",
@@ -759,7 +759,7 @@ window.S8 = {
   },
   {
    "arxiv_id": "2305.13245",
-   "authors": "Ainslie, Lee-Thorp, de Jong, Zemlyanskiy, Lebron, Sanghai",
+   "authors": "Ainslie, Lee-Thorp, de Jong, Zemlyanskiy, Lebrón, Sanghai",
    "axis": "cost",
    "buys": "Most of MQA's cache reduction at close to MHA quality — and you do not have to pretrain again to get it. That combination is why it became the default within months.",
    "choose_when": "By default, at essentially any scale. It is the baseline every other cache method is measured against, including everything below.",
@@ -851,11 +851,10 @@ window.S8 = {
    "covers": [
     "ntk_aware_scaling"
    ],
-   "date": "2023-06",
+   "date": "2023-06-29",
    "date_kind": "community_post",
-   "date_precision": "month",
    "era": "Serving, and the scramble for length",
-   "evidence_note": "There is no paper. The primary source is a Reddit post in r/LocalLLaMA by the user bloc97, and the citation quoted above is taken verbatim from the bibliography of the YaRN paper (arXiv 2309.00071), whose authors include the same person. The post carries no formal date stamp we can machine-verify from here, and reddit.com refuses automated requests, so this entry is dated to the month and marked as corroborated-by-citation rather than directly verified. It is the only entry on the timeline in that position, and it is worth noticing that a technique the assignment requires by name entered the field through a forum post.",
+   "evidence_note": "There is no paper. The primary source is a Reddit post in r/LocalLLaMA by the user bloc97. reddit.com refuses automated requests, so the date here is taken from a Wayback Machine snapshot of the thread captured 37 minutes after it was posted, which embeds the post's own created-timestamp — that is a primary artifact, not a secondary report, and it pins the date to the second. YaRN's bibliography cites the same URL independently. Marked community_post rather than arxiv_v1 because no paper exists, and it is worth noticing that a technique the assignment requires by name entered the field through a forum post two days after the paper it corrects.",
    "gives_up": "It is a heuristic with a ceiling: quality still degrades as the extension factor grows, the un-finetuned version degrades faster, and the correction is applied uniformly to dimensions whose wavelengths differ by orders of magnitude. YaRN's whole contribution is that this last part is avoidable.",
    "has_cost": false,
    "lesson": "§15",
@@ -866,7 +865,7 @@ window.S8 = {
    "paper": "Reddit post, r/LocalLLaMA; corroborated in YaRN (arXiv 2309.00071) as citation 'bloc97, 2023a'",
    "primary_url": "https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
    "problem": "Position Interpolation (arXiv 2306.15595, 2023-06-27) extends RoPE by dividing every position index by a scale factor s, squeezing a longer sequence into the range the model was trained on. It works, but it compresses *every* rotary frequency equally — including the fastest ones, which are what distinguish adjacent tokens from each other. Local resolution is crushed to buy global range.",
-   "quoted_evidence": "bloc97. NTK-Aware Scaled RoPE allows LLaMA models to have extended (8k+) context size without any fine-tuning and minimal perplexity degradation., 2023a. URL https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
+   "quoted_evidence": "Archived copy of the thread, Wayback Machine snapshot 2023-06-29T08:58:16Z, contains the post element itself: created-timestamp=\"2023-06-29T08:21:29.413000+0000\" author=\"bloc97\" post-title=\"NTK-Aware Scaled RoPE allows LLaMA models to have extended (8k+) context size without any fine-tuning and minimal perplexity degradation\". Independently cited in YaRN (arXiv 2309.00071) as 'bloc97, 2023a' with the same URL.",
    "reach": {
     "defined_beyond_training": true,
     "earned_beyond_training": true,
@@ -879,10 +878,10 @@ window.S8 = {
    "slug": "ntk_aware_2023",
    "venue": "r/LocalLLaMA",
    "verification": {
-    "date": "2023-06",
+    "date": "2023-06-29",
     "date_kind": "community_post",
     "primary_url": "https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
-    "quoted_evidence": "bloc97. NTK-Aware Scaled RoPE allows LLaMA models to have extended (8k+) context size without any fine-tuning and minimal perplexity degradation., 2023a. URL https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/",
+    "quoted_evidence": "Archived copy of the thread, Wayback Machine snapshot 2023-06-29T08:58:16Z, contains the post element itself: created-timestamp=\"2023-06-29T08:21:29.413000+0000\" author=\"bloc97\" post-title=\"NTK-Aware Scaled RoPE allows LLaMA models to have extended (8k+) context size without any fine-tuning and minimal perplexity degradation\". Independently cited in YaRN (arXiv 2309.00071) as 'bloc97, 2023a' with the same URL.",
     "slug": "ntk_aware_2023",
     "status": "manual"
    }
@@ -902,7 +901,7 @@ window.S8 = {
    "gives_up": "It needs some fine-tuning, unlike raw NTK-aware. And it remains an *extension*: the model is being repaired to operate at lengths its training never exercised, which is exactly the boundary §9 draws. A working extension is evidence about that model and that procedure, not a general licence.",
    "has_cost": false,
    "lesson": "§15",
-   "mechanism": "Two parts. (1) NTK-by-parts: classify each rotary dimension by the ratio of its wavelength to the training context. Dimensions with short wavelengths are not interpolated at all; dimensions with wavelengths exceeding the context are interpolated fully; a ramp blends the region between. (2) Attention temperature: interpolation changes the entropy of the attention distribution, so scale the logits by a factor, with the recommended value for LLaMA given as sqrt(1/t) = 0.1 * ln(s) + 1 where s is the extension factor. That correction is free — it folds into the existing 1/sqrt(d_k).",
+   "mechanism": "Two parts. (1) NTK-by-parts: classify each rotary dimension by the ratio of its wavelength to the training context. Dimensions with short wavelengths are not interpolated at all; dimensions with wavelengths exceeding the context are interpolated fully; a ramp blends the region between. (2) Attention temperature: interpolation changes the entropy of the attention distribution, so scale the logits by a factor, with the recommended value for LLaMA given as sqrt(1/t) = 0.1 * ln(s) + 1 where s is the extension factor. It costs nothing at runtime, though not by changing the softmax scale: the paper scales the cached complex RoPE embeddings for q and k by sqrt(1/t), which puts the same factor on every logit for free.",
    "name": "YaRN — NTK-by-parts plus attention temperature",
    "next_problem": "How far can extension be pushed before you should have trained long in the first place? That is the open V5 question in §16, and nobody on this timeline has answered it.",
    "order": 3,
@@ -1158,7 +1157,7 @@ window.S8 = {
    "arxiv_id": "2405.04434",
    "authors": "DeepSeek-AI",
    "axis": "cost",
-   "buys": "The paper reports the KV cache reduced by 93.3% versus its own dense baseline, 42.5% of training cost saved, and maximum generation throughput raised to 5.76x. And unlike MQA and GQA, it is reported to perform *better* than the multi-head baseline rather than trading quality for memory — the latent bottleneck appears to act as useful regularisation rather than pure loss.",
+   "buys": "A cache about 57x narrower per token per layer than multi-head attention at the same head geometry. And unlike MQA and GQA it is reported to perform *better* than the multi-head baseline rather than trading quality for memory — 'MLA achieves superior performance compared with MHA'. The paper offers no mechanism for that, so the why is open. Be careful with the figures usually quoted for MLA; see the note below.",
    "choose_when": "When you are designing an architecture rather than modifying one, and per-user serving memory is a first-class constraint. It is the strongest single answer to the cache bill on this timeline.",
    "cost_kinds": {
     "cache": "latent",
@@ -1173,10 +1172,10 @@ window.S8 = {
    "gives_up": "It is not a drop-in conversion of an existing checkpoint the way GQA's uptraining is — the architecture is different from the start. The absorption trick makes kernels and inference engines more complex, and the decoupled-RoPE carve-out is a genuine wart: the position scheme and the compression scheme interfere, and the fix is to exempt part of the vector from the compression.",
    "has_cost": true,
    "lesson": null,
-   "mechanism": "Compress along the feature axis instead of the head axis. Down-project the hidden state to a small latent vector and cache only that latent — DeepSeek-V2 uses a latent of 512 against 32 heads x 128 dims = 4,096 of full K and V. At inference the up-projection matrices are algebraically absorbed into the query and output projections, so the full keys and values are never materialised. RoPE does not commute with that absorption, so MLA carries a small decoupled rotary part (64 dims) cached beside the latent.",
+   "mechanism": "Compress along the feature axis instead of the head axis. Down-project the hidden state to a small latent vector and cache only that latent. DeepSeek-V2 sets 128 heads at 128 dims each, so one full K and V pair costs 2 x 128 x 128 = 32,768 numbers per token per layer, while MLA caches a 512-wide latent plus a 64-wide decoupled rotary part — 576 numbers, about 57x narrower. At inference the up-projection matrices are algebraically absorbed into the query and output projections, so the full keys and values are never materialised. RoPE does not commute with that absorption, so MLA carries a small decoupled rotary part (64 dims) cached beside the latent.",
    "name": "Multi-head Latent Attention (MLA)",
    "next_problem": "The cache is now narrow, but there is still one entry per token. The last factor in the formula is the number of positions.",
-   "note": "The three cache methods on this timeline attack three different factors of the same formula, in three different years: MQA/GQA reduce kv_heads (2019, 2023), MLA reduces the width stored per position (2024), and sequence compression reduces the number of positions (2025). Reading §10's formula factor by factor is the clearest single view of what the field has been doing.",
+   "note": "WATCH THE DENOMINATOR. The numbers usually quoted for MLA — 93.3% KV-cache reduction, 42.5% of training cost saved, 5.76x generation throughput — come from DeepSeek-V2's abstract, and they compare the whole 236B-parameter MoE model against DeepSeek 67B: a previous-generation dense model with 95 layers rather than 60. They bundle the mixture-of-experts change and the layer-count change in with MLA, and the paper attributes the training saving to sparsity explicitly. The figure that isolates MLA is the per-token-per-layer cache in its Table 1, 2 x n_h x d_h against d_c + d_h_rope, and that is the one this page uses. The three cache methods on this timeline attack three different factors of the same formula, in three different years: MQA/GQA reduce kv_heads (2019, 2023), MLA reduces the width stored per position (2024), and sequence compression reduces the number of positions (2025). Reading §10's formula factor by factor is the clearest single view of what the field has been doing.",
    "order": 0,
    "paper": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
    "problem": "§11 leaves the cache formula as cache proportional to kv_heads x context_length. GQA attacks kv_heads and runs out of room: below a few groups quality falls away. But kv_heads x head_dim is just the *width* of what each position stores, and nobody had asked whether that width needs to be a whole number of heads at all.",
@@ -1201,7 +1200,7 @@ window.S8 = {
   {
    "addition": true,
    "arxiv_id": "2406.06484",
-   "authors": "Yang, Wang, Zhang, Kim",
+   "authors": "Yang, Wang, Zhang, Shen, Kim",
    "axis": "cost",
    "buys": "The 2021 idea becomes trainable at scale, and the result is markedly stronger than plain linear attention on associative recall and in-context retrieval — the tasks where a state that cannot correct itself fails.",
    "choose_when": "As the fixed-state layer in a hybrid where the workload involves updating facts stated earlier.",
@@ -1295,7 +1294,7 @@ window.S8 = {
   },
   {
    "arxiv_id": "2502.11089",
-   "authors": "DeepSeek-AI",
+   "authors": "Yuan et al. (15 authors; first author Jingyang Yuan)",
    "axis": "cost",
    "buys": "Substantial speedups over full attention on 64K sequences across decoding, forward *and* backward propagation, while matching or exceeding full-attention models on general benchmarks. Being natively trainable is the part that had been missing: it reduces pretraining compute rather than only inference compute.",
    "choose_when": "When you are training a long-context model from scratch and can afford the kernel work. This is Road 2 in §17 — build the architecture so long sequences are affordable natively.",
@@ -1331,7 +1330,7 @@ window.S8 = {
    ],
    "short": "NSA",
    "slug": "nsa_2025",
-   "venue": "ACL 2025",
+   "venue": "ACL 2025 — Best Paper Award",
    "verification": {
     "api_published": "2025-02-16",
     "api_title": "Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention",
@@ -1387,46 +1386,49 @@ window.S8 = {
    }
   },
   {
-   "authors": "Not established by the available record",
+   "arxiv_id": "2512.12167",
+   "authors": "Gelberg, Eguchi, Akiba, Cetin",
    "axis": "position",
-   "buys": "The reported result is 8K trained to 256K served, a 32x extension. Extension is attractive for the obvious reason: training every step at the final context length is expensive, and recalibrating after cheaper short-context training is not.",
-   "choose_when": "Road 1 in §17, when the target extension is within a factor you have evidence for.",
+   "buys": "Zero-shot context extension with no long-context finetuning at all, reported to hold across models and dataset sizes without damaging the model inside its original training context, and reported to outperform both specialised long-context architectures and the established RoPE scaling methods.",
+   "choose_when": "Road 1 in §17 — you trained at an affordable length and want to serve much longer — in the case where you would rather remove the positional machinery than keep patching it.",
    "covers": [
     "drope"
    ],
-   "date": "2025-09-30",
-   "date_kind": "course_record",
+   "date": "2025-12-13",
+   "date_kind": "arxiv_v1",
    "era": "Sparsity, trained in",
-   "evidence_note": "This is the one entry on the timeline with no resolvable primary source. It is dated to the session it was taught in rather than to a publication, because there is no publication to date it to, and it is drawn on the timeline as an open marker rather than a point. Handling it this way is the lesson's own instruction: §9 draws exactly this boundary, and the widget there 'deliberately does not simulate an unverified DroPE mechanism'. Neither does this page.",
-   "gives_up": "A reported extension factor is evidence about that model and that procedure. It is not a promise that 32x transfers to another model, nor that 320x follows from 32x. §16 lists 'extend or build native' as an open V5 question needing an extension-factor study at the actual target — which is an admission that this number has not been generalised.",
+   "evidence_note": "READ THIS ONE CAREFULLY — it is the entry where the sources and the lesson do not line up. §9 says of the V4 record: 'What the available record does not establish: the exact DroPE algorithm or which rotary dimensions it changes,' and its widget 'deliberately does not simulate an unverified DroPE mechanism.' That caution is about V4's internal step. But a paper named exactly DroPE, on exactly this problem, does exist and is dated eight months before the session: arXiv 2512.12167, v1 2025-12-13, verified against the arXiv API like every other date here. What this page does NOT claim is that V4's DroPE is this method. One detail argues against it: §9 records V4 applying DroPE 'before annealing', inside training, while this paper drops positional embeddings *after* pretraining and makes zero-shot extension without long-context finetuning its headline. So the card describes the published method, and the identification with V4's step remains exactly as unestablished as §9 says it is.",
+   "gives_up": "The recalibration phase is still training, so this is not a switch you flip at inference. Dropping the explicit positional signal means giving up the ability to represent position directly at all and relying on what the causal structure implies, which is a strong bet about what the model actually needs. And these are one paper's reported results on its own comparisons; the extension ceiling that §9 warns about is an empirical property of a model and a procedure, and it does not stop being one because the procedure is new.",
    "has_cost": false,
    "lesson": "§9",
-   "mechanism": "NOT ESTABLISHED. The record reports that a step called DroPE was applied as positional recalibration *before annealing*, which places it inside training — while the model still had steps and learning rate left to adapt to the change. It is therefore not an inference-time switch. Beyond that, this page does not describe a mechanism, because describing one would mean inventing it.",
-   "name": "DroPE — positional recalibration before annealing",
-   "next_problem": "The ceiling of extension is unknown, and finding it is one of the experiments §16 says V5 still owes.",
-   "order": 2,
-   "paper": "No public paper. Course record only (LightningLM V4 cookbook, via LMS §9).",
-   "primary_url": null,
-   "problem": "RoPE is defined at any position, so you can ask it for the rotation at 256K after training only to 8K. The formula returns a number. That establishes only that the positional rule is defined there — not that the model can use it. Every layer learned to operate with the positional patterns inside the 8K range.",
-   "quoted_evidence": "LMS §9: 'What the available record establishes: V4 trained at 8K, reportedly reached 256K, and used a step called DroPE before annealing. What the available record does not establish: the exact DroPE algorithm or which rotary dimensions it changes.'",
+   "mechanism": "Invert the usual move. Rather than repairing the positional signal so it keeps working further out, *remove* it. The paper's argument is three-part: positional embeddings are a valuable inductive bias during pretraining that speeds convergence; over-reliance on that explicit signal is precisely what blocks generalisation to unseen lengths, even under the scaling methods above; and they are not an inherent requirement of language modelling, so they can be dropped after pretraining following a short recalibration phase. The attention mechanism retains an implicit sense of order from the causal mask alone.",
+   "name": "DroPE — dropping positional embeddings after training",
+   "next_problem": "How far extension can be pushed before you should have trained long in the first place is still open, and §16 lists it as an experiment V5 owes.",
+   "order": 0,
+   "paper": "Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings",
+   "problem": "RoPE is defined at any position, so you can ask it for the rotation at 256K after training only to 8K, and the formula returns a number. That establishes the positional rule is defined there, not that the model can use it: every layer learned to operate with the positional patterns inside the training range. Extending past it had meant expensive long-context finetuning.",
    "reach": {
     "defined_beyond_training": true,
     "earned_beyond_training": true,
-    "note": "8K -> 256K reported for one model; mechanism not established."
+    "note": "Reported zero-shot extension after a short recalibration; ceiling is empirical."
    },
    "responds_to": [
     "rope_2021",
-    "yarn_2023"
+    "yarn_2023",
+    "ntk_aware_2023"
    ],
    "short": "DroPE",
    "slug": "drope",
-   "venue": "Course record",
+   "venue": "Sakana AI, arXiv 2025",
    "verification": {
-    "date": "2025-09-30",
-    "date_kind": "course_record",
-    "quoted_evidence": "LMS §9: 'What the available record establishes: V4 trained at 8K, reportedly reached 256K, and used a step called DroPE before annealing. What the available record does not establish: the exact DroPE algorithm or which rotary dimensions it changes.'",
+    "api_published": "2025-12-13",
+    "api_title": "Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings",
+    "arxiv_id": "2512.12167",
+    "date": "2025-12-13",
+    "date_kind": "arxiv_v1",
+    "primary_url": "https://arxiv.org/abs/2512.12167",
     "slug": "drope",
-    "status": "course_record_unverifiable"
+    "status": "verified"
    }
   }
  ],
@@ -3980,9 +3982,8 @@ window.S8 = {
  ],
  "verification_summary": {
   "date_status": {
-   "course_record_unverifiable": 1,
    "manual": 2,
-   "verified": 29
+   "verified": 30
   },
   "n_records": 32,
   "n_required": 18
