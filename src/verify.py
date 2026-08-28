@@ -273,6 +273,36 @@ def gate_structure():
             fail("structure", "%s has malformed date %r" % (r["slug"], r["date"]))
 
 
+def gate_chain():
+    """The problem -> response chain must be a DAG pointing strictly backward in
+    time, with exactly one root, and that root must be standard attention.
+
+    §18: "Everything else in the assignment should then be presented as a
+    response to some limitation of what came before" and "Start with standard
+    scaled dot-product attention." An edge pointing forward in time would be a
+    chronology error that reads perfectly well in prose, so it is checked."""
+    by = {r["slug"]: r for r in C.MECHANISMS}
+
+    def key(d):
+        p = d.split("-")
+        p += ["01"] * (3 - len(p))
+        return "-".join(p)
+
+    roots = []
+    for r in C.MECHANISMS:
+        if not r.get("responds_to"):
+            roots.append(r["slug"])
+        for t in r.get("responds_to", []):
+            if t not in by:
+                fail("chain", "%s responds_to missing card %r" % (r["slug"], t))
+            elif key(by[t]["date"]) > key(r["date"]):
+                fail("chain", "%s (%s) responds_to %s (%s) — the chain points FORWARD in time"
+                     % (r["slug"], r["date"], t, by[t]["date"]))
+    if roots != ["mha_2017"]:
+        fail("chain", "the chain must have exactly one root and it must be standard "
+                      "attention; got %r" % (roots,))
+
+
 def gate_findings():
     """Every correction and confirmation must cite a source. §18 asks for the
     chronology's sources because 'dates are exactly where an AI agent can sound
@@ -328,6 +358,7 @@ def main():
     gate_structure()
     claimed = gate_coverage()
     gate_findings()
+    gate_chain()
     cost = gate_cost_model()
     try:
         dates = gate_dates(offline)

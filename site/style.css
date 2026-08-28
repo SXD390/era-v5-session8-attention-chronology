@@ -187,3 +187,8 @@ footer p{max-width:76ch}
   .qa .q{grid-template-columns:1fr;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* the problem -> response chain: which earlier card this one answers */
+.qa .q.chain .v{font-family:var(--mono);font-size:12.5px;color:var(--ink3)}
+.qa .q.chain .v a{color:var(--ink2);border-bottom:1px dotted var(--line2)}
+.qa .q.chain .v a:hover{color:var(--compute);border-bottom-color:var(--compute)}

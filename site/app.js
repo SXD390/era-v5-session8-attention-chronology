@@ -190,6 +190,8 @@
 
   var reqLabel = {};
   D.required.forEach(function (r) { reqLabel[r.slug] = r.label; });
+  var cardBy = {};
+  D.cards.forEach(function (c) { cardBy[c.slug] = c; });
 
   (function renderCards() {
     var host = $("#cards"), era = null;
@@ -214,7 +216,15 @@
       if (c.addition) badges += '<span class="badge add">not covered in class</span>';
       badges += statusBadge(c.verification);
 
+      var chain = (c.responds_to || []).map(function (s2) {
+        var t = cardBy[s2];
+        if (!t) return "";
+        return '<a href="#c-' + s2 + '">' + esc(t.short) + " <span style='color:#6d7d94'>" +
+               esc(t.date.slice(0, 4)) + "</span></a>";
+      }).filter(Boolean).join(" · ");
+
       var rows = [
+        ["answers", chain || "nothing — this is where the story starts", "chain"],
         ["the problem", c.problem, ""],
         ["mechanism", c.mechanism, ""],
         ["what it buys", c.buys, "buys"],
@@ -223,7 +233,7 @@
         ["what it left open", c.next_problem, ""]
       ].map(function (r) {
         return '<div class="q ' + r[2] + '"><div class="k">' + r[0] + '</div>' +
-               '<div class="v">' + esc(r[1]) + "</div></div>";
+               '<div class="v">' + (r[2] === "chain" ? r[1] : esc(r[1])) + "</div></div>";
       }).join("");
 
       var srcTxt = esc(c.paper) + " · " + esc(c.authors);
