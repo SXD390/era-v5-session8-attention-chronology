@@ -22,20 +22,20 @@
     return esc(s).replace(/\*([^*\n]{1,80})\*/g, "<em>$1</em>");
   };
 
-  /* ---------------- masthead gates ---------------- */
+  /* -------- masthead provenance (prose, still generated) --------------
+     Same four numbers the gates enforce, written as a sentence. They are read
+     out of the verified record, never typed — if one could not be generated it
+     would not appear (D19). */
   (function () {
     var v = D.verification_summary, ds = v.date_status;
-    var items = [
-      [v.n_required + "/" + v.n_required, "required mechanisms covered, or the build fails"],
-      [String(ds.verified || 0), "dates checked live against the arXiv API"],
-      [String(v.n_records), "mechanisms on the timeline"],
-      [String((ds.manual || 0) + (ds.course_record_unverifiable || 0)),
-       "with no arXiv record — and each says so"]
-    ];
-    var g = $("#gates");
-    items.forEach(function (it) {
-      g.appendChild(el("div", "gate", "<b>" + it[0] + "</b><span>" + it[1] + "</span>"));
-    });
+    var noPaper = (ds.manual || 0) + (ds.course_record_unverifiable || 0);
+    $("#provenance").innerHTML =
+      "<b>" + v.n_records + " mechanisms</b>, ordered by the date each was actually launched. " +
+      "<b>" + (ds.verified || 0) + "</b> of those dates were fetched from the arXiv API and " +
+      "compared against this page's own record on the last build; the " +
+      (noPaper === 1 ? "one that has" : noPaper + " that have") + " no paper say so and cite an " +
+      "archived primary source instead. All <b>" + v.n_required + "</b> mechanisms the assignment " +
+      "requires are covered, and the build refuses to produce a page if one is missing.";
   })();
 
   /* ---------------- the live layer ---------------- */
@@ -219,7 +219,6 @@
       var badges = c.covers.map(function (s) {
         return '<span class="badge req">required · ' + esc(reqLabel[s] || s) + "</span>";
       }).join("");
-      if (c.addition) badges += '<span class="badge add">not covered in class</span>';
       badges += statusBadge(c.verification);
 
       var chain = (c.responds_to || []).map(function (s2) {
@@ -243,6 +242,7 @@
       }).join("");
 
       var srcTxt = esc(c.paper) + " · " + esc(c.authors);
+      if (c.addition) srcTxt += ' · <span class="addition">not covered in class</span>';
       if (c.arxiv_id) srcTxt += ' · <a href="https://arxiv.org/abs/' + esc(c.arxiv_id) +
         '" target="_blank" rel="noopener">arXiv:' + esc(c.arxiv_id) + "</a>";
       else if (c.primary_url) srcTxt += ' · <a href="' + esc(c.primary_url) +
@@ -340,6 +340,90 @@
       plane.setActive(cards[0].dataset.slug, cards[0].dataset.date);
       readout(cards[0].dataset.slug);
     }
+  })();
+
+  /* ---------------- the left time rail --------------------------------
+     Ticks are placed at the true scroll position of each year's first card,
+     so the rail is the chronology's own axis rather than a generic progress
+     bar: reading down the page is moving forward through time. */
+  (function () {
+    var rail = $("#timerail"), fill = $("#tr-fill"), head = $("#tr-head");
+    var dateEl = $("#tr-date"), whereEl = $("#tr-where"), ticks = $("#tr-ticks");
+    if (!rail) return;
+    var cards = [].slice.call(document.querySelectorAll(".card"));
+    var sections = [].slice.call(document.querySelectorAll("section"));
+
+    function docSpan() { return Math.max(1, document.body.scrollHeight - window.innerHeight); }
+
+    function layoutTicks() {
+      ticks.innerHTML = "";
+      var seen = {}, span = docSpan();
+      cards.forEach(function (c) {
+        if (!c.offsetParent) return;          // a hidden card has no position to mark
+        var yr = c.dataset.date.slice(0, 4);
+        if (seen[yr]) return;
+        seen[yr] = true;
+        var top = c.getBoundingClientRect().top + window.scrollY;
+        var frac = Math.min(1, Math.max(0, top / span));
+        var t = el("div", "tr-tick", "<i></i><span>" + yr + "</span>");
+        t.style.top = (frac * 100) + "%";
+        t.dataset.frac = frac;
+        ticks.appendChild(t);
+      });
+    }
+
+    var MONTH = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function update() {
+      var span = docSpan();
+      var p = Math.min(1, Math.max(0, window.scrollY / span));
+      fill.style.height = (p * 100) + "%";
+      head.style.top = "calc(30px + " + (p * 100) + "% - " + (p * 60) + "px)";
+      [].forEach.call(ticks.children, function (t) {
+        t.classList.toggle("past", parseFloat(t.dataset.frac) <= p + 0.001);
+      });
+
+      // what is at the reading line: a dated card if we are in the timeline,
+      // otherwise the section, so the rail never shows a date it cannot justify
+      var line = window.scrollY + window.innerHeight * 0.38, cur = null;
+      cards.forEach(function (c) {
+        if (!c.offsetParent) return;
+        var top = c.getBoundingClientRect().top + window.scrollY;
+        if (top <= line) cur = c;
+      });
+      var inTimeline = false, tl = document.getElementById("timeline");
+      if (tl) {
+        var r = tl.getBoundingClientRect();
+        inTimeline = r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.2;
+      }
+      if (inTimeline && cur) {
+        var d = cur.dataset.date.split("-");
+        dateEl.textContent = d.length === 3
+          ? d[2].replace(/^0/, "") + " " + MONTH[+d[1]] + " " + d[0]
+          : (d.length === 2 ? MONTH[+d[1]] + " " + d[0] : d[0]);
+        var h = cur.querySelector("h4");
+        whereEl.textContent = h ? h.textContent : "";
+      } else {
+        var sec = null;
+        sections.forEach(function (s2) {
+          if (!s2.offsetParent) return;
+          if (s2.getBoundingClientRect().top + window.scrollY <= line) sec = s2;
+        });
+        dateEl.textContent = Math.round(p * 100) + "%";
+        var hh = sec && sec.querySelector(".sec-h");
+        whereEl.textContent = hh ? hh.textContent : "";
+      }
+    }
+
+    layoutTicks();
+    update();
+    var queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; update(); });
+    }, { passive: true });
+    window.addEventListener("resize", function () { layoutTicks(); update(); });
+    window.addEventListener("load", function () { layoutTicks(); update(); });
   })();
 
   /* ---------------- reach table ---------------- */

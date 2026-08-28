@@ -12,6 +12,18 @@
 </head>
 <body>
 
+<!-- The reading-progress indicator is the chronology's own time axis: the
+     ticks sit at the real scroll positions of each year's first card, so
+     progress down the page is progress through the timeline. -->
+<div class="timerail" id="timerail" aria-hidden="true">
+  <div class="tr-track"><div class="tr-fill" id="tr-fill"></div></div>
+  <div class="tr-ticks" id="tr-ticks"></div>
+  <div class="tr-head" id="tr-head">
+    <span class="tr-date" id="tr-date"></span>
+    <span class="tr-where" id="tr-where"></span>
+  </div>
+</div>
+
 <header class="mast">
   <div class="wrap">
     <div class="eyebrow">ERA V5 &middot; Session 8 &middot; Modern attention variants</div>
@@ -22,7 +34,7 @@
       This is that argument in the order it actually happened &mdash;
       <strong>what existed, what broke, what somebody changed, what got cheaper, and what got worse.</strong>
     </p>
-    <div class="gates" id="gates"></div>
+    <p class="lede provenance" id="provenance"></p>
   </div>
 </header>
 

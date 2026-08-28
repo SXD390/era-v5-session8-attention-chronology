@@ -200,3 +200,57 @@ footer p{max-width:76ch}
 .callout.confirmed h5{color:var(--ok)}
 .callout .retr{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .callout .src-line{font-size:11.5px;color:var(--ink3)}
+
+/* ========================================================================
+   The left time rail.
+
+   Not a generic scrollbar: the tick positions are computed from where each
+   year's first card actually sits in the document, so the rail is the
+   chronology's own axis and reading progress is progress through time.
+
+   Three columns, so nothing collides: the track and its tick dashes, then the
+   year labels, then the rotated read-out of wherever you currently are.
+   ======================================================================== */
+:root{--rail-w:104px}
+body{padding-left:var(--rail-w)}
+.timerail{
+  position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);z-index:60;
+  background:linear-gradient(90deg,#080a0e,#0a0c10);border-right:1px solid var(--line);
+  font-family:var(--mono);pointer-events:none;
+}
+.tr-track{position:absolute;left:28px;top:34px;bottom:34px;width:2px;background:var(--line2);
+  border-radius:2px;overflow:hidden}
+.tr-fill{position:absolute;left:0;top:0;width:100%;height:0;border-radius:2px;
+  background:linear-gradient(180deg,var(--compute),var(--cache));transition:height .08s linear}
+.tr-ticks{position:absolute;left:0;top:34px;bottom:34px;width:100%}
+.tr-tick{position:absolute;left:0;width:100%;transform:translateY(-50%)}
+.tr-tick i{position:absolute;left:22px;width:13px;height:1px;background:var(--line2);display:block}
+.tr-tick span{position:absolute;left:40px;top:-6px;font-size:9.5px;color:var(--ink3);
+  letter-spacing:.02em}
+.tr-tick.past i{background:var(--compute)}
+.tr-tick.past span{color:var(--ink2)}
+
+.tr-head{position:absolute;left:0;width:100%;transform:translateY(-50%);transition:top .08s linear}
+.tr-head::before{content:"";position:absolute;left:24px;top:-4px;width:10px;height:10px;
+  border-radius:50%;background:var(--compute);box-shadow:0 0 0 4px #0a0c10}
+.tr-date{position:absolute;left:70px;top:-52px;writing-mode:vertical-rl;font-size:10.5px;
+  font-weight:600;color:var(--compute);letter-spacing:.09em;white-space:nowrap}
+.tr-where{position:absolute;left:87px;top:-52px;writing-mode:vertical-rl;font-size:9.5px;
+  color:var(--ink3);letter-spacing:.05em;white-space:nowrap;
+  max-height:min(210px,42vh);overflow:hidden;text-overflow:ellipsis}
+
+/* masthead provenance, replacing the pill row */
+.provenance{font-size:14.5px;color:var(--ink3);border-left:2px solid var(--line2);
+  padding-left:16px;margin-top:26px;max-width:66ch}
+.provenance b{color:var(--ink2);font-weight:600}
+
+/* additions are stated in the source line now, not as a badge */
+.src .addition{color:var(--infra)}
+
+@media (max-width:1080px){
+  :root{--rail-w:52px}
+  .tr-track{left:16px} .tr-tick i{left:11px;width:9px} .tr-tick span{display:none}
+  .tr-head::before{left:12px} .tr-where{display:none}
+  .tr-date{left:32px;top:-46px}
+}
+@media (max-width:640px){ :root{--rail-w:0px} .timerail{display:none} }
